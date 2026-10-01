@@ -40,6 +40,18 @@ npm run build
 - 首页图片：`source/img/`
 - 首页背景和角色图都已下载到 `assets/`，部署时不依赖外部热链。
 
+### 快速写一篇文章
+
+Windows 可以双击仓库根目录的 `new-post.cmd`。也可以在终端运行：
+
+```powershell
+npm run new:post
+```
+
+按提示输入标题、网址名、分类、标签和简介。网址名留空时会用上海时间生成英文数字文件名；封面留空时沿用网站现有封面。生成器会在 `source/_posts/` 创建 Markdown 文件，固定格式在 `tools/post-template.md`，已有文件不会被覆盖。
+
+写正文时用编辑器打开新文件；运行 `npm run server` 后访问 <http://localhost:4000> 预览。写好后把文章提交并推送到 `main`，GitHub Actions 会自动发布。图片放在 `source/img/`，正文里用 `/img/文件名` 引用。
+
 ## 当前素材分工
 
 - `source/img/orihime-main.jpg`：首页主 Banner
