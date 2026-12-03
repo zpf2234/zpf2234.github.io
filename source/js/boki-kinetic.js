@@ -189,11 +189,20 @@
   const marqueeTracks = [...document.querySelectorAll('.marquee-track')];
   const workSection = document.getElementById('work');
   const workIntro = document.getElementById('work-intro');
+  const corridorStage = document.querySelector('.corridor-stage');
   const workCards = [...document.querySelectorAll('.corridor-card')];
   const hudTitle = document.getElementById('work-hud-title');
   const hudSub = document.getElementById('work-hud-sub');
   const hudCount = document.getElementById('work-hud-count');
   const hudFill = document.getElementById('work-hud-fill');
+
+  let camMouseX = 0, camMouseY = 0, smoothCamX = 0, smoothCamY = 0;
+  if (finePointer && !reduced) {
+    window.addEventListener('pointermove', e => {
+      camMouseX = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+      camMouseY = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+    }, { passive: true });
+  }
 
   const bridgeSection = document.getElementById('bridge');
   const bridgeBeats = [...document.querySelectorAll('.bridge-beat')];
@@ -263,7 +272,10 @@
       });
     }
 
-    // 3D Spatial Work Corridor
+    smoothCamX += (camMouseX - smoothCamX) * 0.08;
+    smoothCamY += (camMouseY - smoothCamY) * 0.08;
+
+    // Immersive 3D Camera Walk-Through Work Corridor (Cards start deep in -Z clear of Selected work, then fly past viewer!)
     if (workSection && workCards.length) {
       const top = workSection.offsetTop;
       const span = Math.max(1, workSection.offsetHeight - vh);
@@ -271,36 +283,58 @@
 
       if (hudFill) hudFill.style.transform = `scaleX(${prog.toFixed(4)})`;
 
-      // Fade out left intro title smoothly as first cards fly forward
+      // Selected work title flies forward PAST the viewer's camera in 3D Z (+440px) as you step into the corridor!
       if (workIntro) {
-        const introAlpha = clamp(1 - prog * 4.2, 0, 1);
+        const pIntro = clamp(prog / 0.18, 0, 1);
+        const introAlpha = Math.pow(1 - pIntro, 1.35);
+        const introZ = pIntro * 440;
+        const introX = -pIntro * 140;
         workIntro.style.opacity = introAlpha.toFixed(3);
-        workIntro.style.transform = `translate3d(${(-prog * 80).toFixed(1)}px, -50%, 0)`;
+        workIntro.style.transform = `translate3d(${introX.toFixed(1)}px, -50%, ${introZ.toFixed(1)}px)`;
+      }
+
+      // Subtle 3D perspective camera yaw/pitch look-around on the corridor world
+      if (corridorStage && !reduced) {
+        const rx = (-smoothCamY * 4.2).toFixed(2);
+        const ry = (smoothCamX * 5.8).toFixed(2);
+        corridorStage.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
       }
 
       const total = workCards.length;
-      const focus = prog * (total - 0.85);
+      // Camera travels from Z=0 to Z=4950; Card 0 sits at Z=-560 (so at prog=0 it rests gracefully in deep space to the right of Selected work!)
+      const spacingZ = 780;
+      const startZ = -560;
+      const camZ = prog * (Math.abs(startZ) + (total - 1) * spacingZ + 520);
+
       let nearest = 0;
-      let minD = Infinity;
+      let minAbsZ = Infinity;
 
       workCards.forEach((card, i) => {
-        const delta = i - focus; // 0 = focal plane, >0 = deeper in Z, <0 = flying past viewer
-        const ad = Math.abs(delta);
-        if (ad < minD) { minD = ad; nearest = i; }
+        const cardWorldZ = startZ - i * spacingZ;
+        const relZ = cardWorldZ + camZ; // <0 ahead in tunnel, 0 at focal plane, >0 flying past camera!
+        const absZ = Math.abs(relZ);
+        if (absZ < minAbsZ) { minAbsZ = absZ; nearest = i; }
 
-        const lane = i % 2 === 0 ? -1 : 1;
-        const spreadX = window.innerWidth < 860 ? 0 : lane * Math.min(230, window.innerWidth * 0.16);
-        const x = spreadX + delta * lane * 28;
-        const yOff = delta * 44;
-        const z = -delta * 560;
-        const opacity = delta < -0.55
-          ? clamp(1 - (-delta - 0.55) * 2.1, 0, 1)
-          : clamp(1 - Math.max(0, delta - 0.35) * 0.52, 0, 1);
+        // Card 0 starts on RIGHT lane (+1) so it NEVER overlaps left-aligned "Selected work"!
+        const lane = i % 2 === 0 ? 1 : -1;
+        const baseSpread = window.innerWidth < 860 ? 0 : lane * Math.min(250, window.innerWidth * 0.175);
+        // As card flies past viewer (relZ > 0), open lanes slightly outward so you walk right between them!
+        const passPush = relZ > 0 ? lane * (relZ * 0.22) : lane * (relZ * 0.03);
+        const x = baseSpread + passPush;
+        const yOff = -relZ * 0.055 + (i % 2 === 0 ? -18 : 22);
 
-        card.style.transform = `translate3d(${x.toFixed(1)}px, ${yOff.toFixed(1)}px, ${z.toFixed(1)}px)`;
+        // Deep 3D fog fade-in from Z=-2500..-350, full clarity near Z=0, peripheral fly-past fade Z=+180..+660
+        let opacity = 1;
+        if (relZ < -350) {
+          opacity = clamp(1 - (-350 - relZ) / 2100, 0, 1);
+        } else if (relZ > 170) {
+          opacity = clamp(1 - (relZ - 170) / 470, 0, 1);
+        }
+
+        card.style.transform = `translate3d(${x.toFixed(1)}px, ${yOff.toFixed(1)}px, ${relZ.toFixed(1)}px)`;
         card.style.opacity = opacity.toFixed(3);
-        card.style.pointerEvents = ad < 0.55 ? 'auto' : 'none';
-        card.classList.toggle('is-near', ad < 0.48);
+        card.style.pointerEvents = (relZ > -380 && relZ < 280) ? 'auto' : 'none';
+        card.classList.toggle('is-near', relZ > -420 && relZ < 240);
       });
 
       const cur = workCards[nearest];
@@ -311,7 +345,7 @@
       }
     }
 
-    // Starlight Bridge + Seamless Radial Light Polarity Shift into #index
+    // Starlight Bridge + 3D Z-Axis Camera Dive Through the Möbius Ring into #index
     let paperActive = false;
     if (bridgeSection) {
       const top = bridgeSection.offsetTop;
@@ -319,15 +353,19 @@
       const prog = clamp((y - top) / span, 0, 1);
 
       bridgeBeats.forEach((beat, i) => {
-        const s = i * 0.27;
+        const s = i * 0.26;
         const m = s + 0.13;
-        const e = s + 0.28;
+        const e = s + 0.27;
         let inten = 0;
+        let zBeat = -420;
         if (prog >= s && prog <= e) {
+          const local = (prog - s) / (e - s); // 0 -> 1 through the Möbius center!
+          zBeat = -380 + local * 720; // Emerges from deep -380px inside the Möbius ring and flies past +340px!
           inten = prog < m ? (prog - s) / (m - s) : 1 - (prog - m) / (e - m);
         }
-        const scatter = Math.pow(1 - clamp(inten * 1.25, 0, 1), 1.5);
-        beat.style.opacity = clamp(inten * 1.45, 0, 1).toFixed(3);
+        const scatter = Math.pow(1 - clamp(inten * 1.28, 0, 1), 1.5);
+        beat.style.opacity = clamp(inten * 1.48, 0, 1).toFixed(3);
+        beat.style.transform = `translate3d(${(-smoothCamX * 14).toFixed(1)}px, ${(-smoothCamY * 10).toFixed(1)}px, ${zBeat.toFixed(1)}px)`;
         beat.style.setProperty('--scatter', scatter.toFixed(3));
       });
 
