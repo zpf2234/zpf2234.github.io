@@ -1,196 +1,364 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#eef1e9">
-  <title><%= blog.title %> — 留一点好奇，给日常</title>
+  <meta name="theme-color" content="#0B1F1B">
+  <title><%= blog.title %> — 把想法写成工具</title>
   <meta name="description" content="<%= blog.description %>">
   <meta name="author" content="<%= blog.author || 'boki' %>">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="<%= blog.title %>">
-  <meta property="og:title" content="<%= blog.title %> — 留一点好奇，给日常">
+  <meta property="og:title" content="<%= blog.title %> — 把想法写成工具">
   <meta property="og:description" content="<%= blog.description %>">
   <meta property="og:url" content="<%= blog.url %>/">
   <meta property="og:image" content="<%= blog.url %>/img/journal-cover.svg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="<%= blog.title %> — 留一点好奇，给日常">
+  <meta name="twitter:title" content="<%= blog.title %> — 把想法写成工具">
   <meta name="twitter:description" content="<%= blog.description %>">
   <meta name="twitter:image" content="<%= blog.url %>/img/journal-cover.svg">
   <link rel="alternate" type="application/atom+xml" title="<%= blog.title %> Atom Feed" href="/atom.xml">
   <link rel="canonical" href="<%= blog.url %>/">
   <link rel="icon" href="/img/boki-mark.svg" type="image/svg+xml">
-  <script src="/js/blog-style.js"></script>
-  <link rel="stylesheet" href="/css/liquid-glass.css">
-  <link rel="stylesheet" href="/css/journal.css">
-  <link rel="stylesheet" href="/css/blog-style.css">
-  <link rel="stylesheet" href="/css/music-player.css">
-  <link rel="stylesheet" href="/css/journal-eggs.css">
-  <link rel="stylesheet" href="/css/anime-chapter.css">
+  <script>
+    (function(){try{var r=localStorage.getItem('theme');if(r){var d=JSON.parse(r);if((!d.expiry||Date.now()<=d.expiry)&&d.value==='dark'){document.documentElement.setAttribute('data-theme','dark');}}}catch(e){}}());
+  </script>
+  <link rel="stylesheet" href="/css/boki-studio.css">
   <link rel="stylesheet" href="/css/md-studio.css">
-  <script defer src="/js/journey.js"></script>
-  <script defer src="/js/liquid-glass.js"></script>
-  <script defer src="/js/journey-music.js"></script>
-  <script defer src="/js/music-lyrics.js"></script>
-  <script defer src="/js/journal.js"></script>
-  <script defer src="/js/journal-eggs.js"></script>
+  <script defer src="/js/disc-stage.js"></script>
+  <script defer src="/js/boki-kinetic.js"></script>
   <script defer src="/js/txt-to-md.js"></script>
   <script defer src="/js/md-studio.js"></script>
 </head>
-<body class="journal-page editorial-page">
-  <div class="lyric-flow" aria-hidden="true"><div class="lyric-flow-track"></div><div class="lyric-flow-now"><span>NOW PLAYING · 螺旋</span><strong class="lyric-flow-now-text"></strong></div></div>
-  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
-    <symbol id="icon-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></symbol>
-    <symbol id="icon-note" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/></symbol>
-    <symbol id="icon-heart" viewBox="0 0 24 24"><path d="M20 5c-3-3-7-1-8 1-1-2-5-4-8-1s-1 6 1 8l7 7 7-7c2-2 4-5 1-8Z"/></symbol>
-    <symbol id="icon-person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2z"/></symbol>
-    <symbol id="icon-code" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="13" rx="2"/><path d="m9 20 1-4m5 4-1-4M6 21h12"/></symbol>
-    <symbol id="icon-cup" viewBox="0 0 24 24"><path d="M4 8h13v6a6 6 0 0 1-12 0V8Zm13 1h2a3 3 0 0 1 0 6h-2M3 21h17M8 2v3m5-3v3"/></symbol>
-    <symbol id="icon-music" viewBox="0 0 24 24"><path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="3"/><ellipse cx="18" cy="16" rx="3" ry="3"/></symbol>
-    <symbol id="icon-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7Z"/></symbol>
-    <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M9 5v14M16 5v14"/></symbol>
-    <symbol id="icon-volume" viewBox="0 0 24 24"><path d="m11 4-6 5H2v6h3l6 5ZM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
-    <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6"/></symbol>
-    <symbol id="icon-restart" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 0 5M4 4v6h6"/></symbol>
-    <symbol id="icon-prev" viewBox="0 0 24 24"><path d="M5 5v14m14-14L8 12l11 7Z"/></symbol>
-    <symbol id="icon-next" viewBox="0 0 24 24"><path d="M19 5v14M5 5l11 7-11 7Z"/></symbol>
+<body class="boki-home">
+  <!-- Architectural Opening Curtain -->
+  <div class="intro-curtain" id="intro-curtain" role="presentation">
+    <div class="intro-top">
+      <span>BOKI STUDIO</span>
+      <span>ZPF2234.COM / SHANGHAI</span>
+    </div>
+    <div class="intro-bottom">
+      <p class="intro-caption">把想法写成工具，把日常记成随记。</p>
+      <div class="intro-counter" id="intro-counter">00</div>
+    </div>
+    <div class="intro-bar"><div class="intro-bar-fill" id="intro-bar-fill"></div></div>
+  </div>
+
+  <!-- Custom Optical Cursor (Fine Pointer Desktop Only) -->
+  <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursor-ring" aria-hidden="true"><span id="cursor-label"></span></div>
+
+  <!-- SVG Icon Sprite -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
     <symbol id="icon-markdown" viewBox="0 0 24 24"><path d="M4 5h10l6 6v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/><path d="M14 5v6h6M7 15v-4l2 2.2L11 11v4m4-4v4m0 0-1.5-1.5M15 15l1.5-1.5"/></symbol>
+    <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6"/></symbol>
     <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 4v12m-5-5 5 5 5-5M4 19h16"/></symbol>
     <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+    <symbol id="icon-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></symbol>
+    <symbol id="icon-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
   </defs></svg>
-  <a class="skip-link" href="#notes">跳到文章</a>
-  <header class="masthead">
-    <a class="site-identity" href="#begin" aria-label="boki 首页"><span class="brand">b.</span><span class="brand-name">boki</span></a>
-    <nav class="nav-pill" aria-label="主导航">
-      <a href="#begin" aria-current="location">首页</a><a href="#notes">随记</a><a href="#interests">喜欢</a><a href="#about">关于</a>
+
+  <a class="skip-link" href="#index">跳到文章索引</a>
+
+  <!-- Minimal Centered Gallery Navigation -->
+  <header class="site-nav" id="site-nav">
+    <a class="nav-brand" href="#top" aria-label="boki 首页">
+      <span class="nav-brand-serif">boki</span>
+      <span class="nav-brand-domain">/ zpf2234.com</span>
+    </a>
+
+    <nav class="nav-center" aria-label="主导航">
+      <a class="roll-link" href="#top" data-text="展厅"><span>展厅</span></a>
+      <a class="roll-link" href="#index" data-text="随记"><span>随记</span></a>
+      <a class="roll-link" href="#tools" data-text="工具"><span>工具</span></a>
+      <button type="button" class="roll-link nav-md-btn" data-open-md-studio data-cursor="md" data-text="写 MD"><span>写 MD</span></button>
+      <a class="roll-link" href="/about/" data-text="关于"><span>关于</span></a>
+      <a class="roll-link" href="/link/" data-text="友链"><span>友链</span></a>
     </nav>
-    <button type="button" class="md-writer-pill liquid-glass" data-open-md-studio aria-haspopup="dialog" title="写纯文本或导入 .txt 自动转成 .md"><svg class="ui-icon" aria-hidden="true"><use href="#icon-markdown"/></svg><span>写 MD</span></button>
-    <a class="github-pill" href="https://github.com/zpf2234" target="_blank" rel="noopener noreferrer">GitHub</a>
+
+    <div class="nav-right">
+      <button type="button" class="nav-icon-btn" id="theme-toggle" aria-pressed="false" title="切换明暗主题 (T)">
+        <svg class="ui-icon" aria-hidden="true"><use href="#icon-theme"/></svg>
+      </button>
+      <button type="button" class="audio-btn" id="audio-toggle" aria-pressed="false" title="播放或暂停背景音乐：螺旋 (Space)">
+        <span class="audio-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="sr-only" id="audio-label">播放 · 螺旋</span>
+      </button>
+    </div>
   </header>
-  <main>
-    <section class="hero-scene" id="begin" aria-labelledby="hero-title" data-scene="01">
-      <div class="ambient-wash" aria-hidden="true"></div>
-      <div class="hero-night" aria-hidden="true"><div class="night-aurora"></div><div class="night-stars"></div></div>
-      <div class="anime-rain" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="ambient-meteors" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="anime-poetry" lang="ja">
-        <div class="poem-card poem-card-rain">
-          <span class="poem-ghost" aria-hidden="true">雨</span>
-          <blockquote><span>もし</span><span>わたしが</span><span>雨だったなら</span></blockquote>
-          <p class="poem-source"><a href="https://ciatr.jp/topics/322483" target="_blank" rel="noopener noreferrer">久保帯人 · BLEACH 3</a></p>
+
+  <main id="top">
+    <!-- ACT 01: Interactive 3D Optical Disc Gallery Stage (100svh) -->
+    <section class="disc-hero" aria-label="3D 光盘展厅">
+      <div class="hero-top-meta">
+        <a class="hero-back-link" href="#index">↓ ALL NOTES &amp; TOOLS</a>
+        <span class="hero-status-pill"><i class="status-dot" aria-hidden="true"></i>ONLINE · <%= count %> POSTS</span>
+      </div>
+
+      <div class="disc-grid">
+        <!-- Left: Real-Time WebGL 3D Optical Disc -->
+        <div class="disc-visual-col">
+          <div class="disc-canvas-wrap">
+            <canvas id="disc-canvas" data-cursor="spin" aria-label="可拖拽旋转的 3D 光学 CD 光盘"></canvas>
+            <div class="disc-floor-shadow" aria-hidden="true"></div>
+          </div>
+          <div class="disc-controls-bar">
+            <button type="button" class="disc-arrow" id="disc-prev" aria-label="上一张光盘">←</button>
+            <div class="disc-switcher" role="tablist" aria-label="选择光盘章节">
+              <button type="button" role="tab" data-disc-index="0" aria-selected="true">01</button>
+              <button type="button" role="tab" data-disc-index="1" aria-selected="false">02</button>
+              <button type="button" role="tab" data-disc-index="2" aria-selected="false">03</button>
+              <button type="button" role="tab" data-disc-index="3" aria-selected="false">04</button>
+              <button type="button" role="tab" data-disc-index="4" aria-selected="false">05</button>
+            </div>
+            <button type="button" class="disc-arrow" id="disc-next" aria-label="下一张光盘">→</button>
+          </div>
         </div>
-        <div class="poem-card poem-card-heart">
-          <span class="poem-ghost" aria-hidden="true">心</span>
-          <blockquote class="poem-riddle"><span>私達</span><span>一つとして　混じりあうものはない</span><span>二つとして　同じ貌をしていない</span><span>三つ目の　瞳を持たぬばかりに</span><span>四つ目の　方角に希望はない</span><span>五つ目は　心臓の場所にある</span></blockquote>
-          <p class="poem-source"><a href="https://www.shueisha.co.jp/books/items/contents.html?isbn=978-4-08-874339-4" target="_blank" rel="noopener noreferrer">久保帯人 · BLEACH 27</a></p>
+
+        <!-- Right: Swiss Editorial Liner Notes Spec Panel -->
+        <div class="disc-info-col">
+          <!-- DISC 01: INDEX -->
+          <div class="disc-spec-panel is-active" data-panel="0">
+            <p class="spec-eyebrow">DISC 01 / 05 — ZPF2234.COM</p>
+            <h1 class="spec-title">boki 的技术站</h1>
+            <p class="spec-lead">平时写前端、折腾 AI 与效率工具，也把看番和日常里不想忘掉的小事留在这里。</p>
+            <dl class="spec-table">
+              <div class="spec-row"><dt>DOMAIN</dt><dd>zpf2234.com</dd></div>
+              <div class="spec-row"><dt>ARCHIVE</dt><dd><%= count %> 篇随记 · <%= (totalChars / 1000).toFixed(1) %>k 字</dd></div>
+              <div class="spec-row"><dt>TOOLKIT</dt><dd>TXT → MD 本地工作台</dd></div>
+              <div class="spec-row"><dt>SOUNDTRACK</dt><dd>螺旋 — 9Lana (Acoustic)</dd></div>
+            </dl>
+            <div class="spec-actions">
+              <a class="spec-btn spec-btn-solid" href="#index" data-cursor="read"><span>浏览随记</span><svg class="ui-icon" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg></a>
+              <button type="button" class="spec-btn" data-open-md-studio data-cursor="md"><span>打开写 MD</span><kbd>M</kbd></button>
+            </div>
+          </div>
+
+          <!-- DISC 02: NOTES -->
+          <div class="disc-spec-panel" data-panel="1" hidden>
+            <p class="spec-eyebrow">DISC 02 / 05 — JOURNAL</p>
+            <h2 class="spec-title">最新随记</h2>
+            <p class="spec-lead">技术折腾、建站踩坑与偶尔的看番笔记，按时间慢慢攒着。</p>
+            <dl class="spec-table spec-table-links">
+              <% posts.slice(0, 4).forEach(function (post) { %>
+              <a class="spec-row spec-row-link" href="<%= post.url %>" data-cursor="read">
+                <dt><%= post.dateFull %></dt>
+                <dd><%= post.title %></dd>
+              </a>
+              <% }); %>
+            </dl>
+            <div class="spec-actions">
+              <a class="spec-btn spec-btn-solid" href="/notes/" data-cursor="read"><span>进入全部笔记</span><svg class="ui-icon" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg></a>
+              <a class="spec-btn" href="/archives/"><span>按年份归档</span></a>
+            </div>
+          </div>
+
+          <!-- DISC 03: TXT -> MD STUDIO -->
+          <div class="disc-spec-panel" data-panel="2" hidden>
+            <p class="spec-eyebrow">DISC 03 / 05 — TOOLKIT</p>
+            <h2 class="spec-title">自动写 MD</h2>
+            <p class="spec-lead">写纯文本或直接拖入本地 .txt，实时识别章节标题、列表、代码块与表格，一键生成标准 .md 或 Hexo 博文。</p>
+            <dl class="spec-table">
+              <div class="spec-row"><dt>INPUT</dt><dd>.txt 拖拽导入 · UTF-8 / GBK 自动识别</dd></div>
+              <div class="spec-row"><dt>OUTPUT</dt><dd>纯 Markdown / Hexo Front-Matter</dd></div>
+              <div class="spec-row"><dt>PRIVACY</dt><dd>100% 浏览器本地转换，零上传</dd></div>
+              <div class="spec-row"><dt>SHORTCUT</dt><dd>任意位置按 M 键立即呼出</dd></div>
+            </dl>
+            <div class="spec-actions">
+              <button type="button" class="spec-btn spec-btn-solid" data-open-md-studio data-cursor="md"><span>启动 TXT → MD 工作台</span><svg class="ui-icon" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg></button>
+            </div>
+          </div>
+
+          <!-- DISC 04: 2234 PROJECT -->
+          <div class="disc-spec-panel" data-panel="3" hidden>
+            <p class="spec-eyebrow">DISC 04 / 05 — PROJECT</p>
+            <h2 class="spec-title">2234 工坊</h2>
+            <p class="spec-lead">国赛数学建模求解与单文件 LaTeX 论文工作台，打通数据体检、多候选建模、证据审计与摘要优化。</p>
+            <dl class="spec-table">
+              <div class="spec-row"><dt>RUNTIME</dt><dd>Electron · DeepSeek Harness · Python</dd></div>
+              <div class="spec-row"><dt>TYPESET</dt><dd>TinyTeX · Pandoc · 单文件总稿</dd></div>
+              <div class="spec-row"><dt>YEAR</dt><dd>2026</dd></div>
+              <div class="spec-row"><dt>REPO</dt><dd>github.com/zpf2234</dd></div>
+            </dl>
+            <div class="spec-actions">
+              <a class="spec-btn spec-btn-solid" href="https://github.com/zpf2234" target="_blank" rel="noopener noreferrer" data-cursor="action"><span>访问 GitHub</span><svg class="ui-icon" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg></a>
+              <a class="spec-btn" href="#tools"><span>查看项目卡片</span></a>
+            </div>
+          </div>
+
+          <!-- DISC 05: ABOUT -->
+          <div class="disc-spec-panel" data-panel="4" hidden>
+            <p class="spec-eyebrow">DISC 05 / 05 — PROFILE</p>
+            <h2 class="spec-title">关于 boki</h2>
+            <p class="spec-lead">写代码，做趁手的小工具，也留一点时间给喜欢的番剧和音乐。</p>
+            <dl class="spec-table">
+              <div class="spec-row"><dt>AUTHOR</dt><dd>boki (zpf2234)</dd></div>
+              <div class="spec-row"><dt>FOCUS</dt><dd>前端交互 · AI 工作流 · 独立建站</dd></div>
+              <div class="spec-row"><dt>FAVORITES</dt><dd>BLEACH · 9Lana · 极简工具</dd></div>
+              <div class="spec-row"><dt>LOCATION</dt><dd>Shanghai, UTC+8</dd></div>
+            </dl>
+            <div class="spec-actions">
+              <a class="spec-btn spec-btn-solid" href="/about/" data-cursor="read"><span>多认识我一点</span><svg class="ui-icon" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg></a>
+              <a class="spec-btn" href="/link/"><span>友链串门</span></a>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="hero-copy">
-        <p class="greeting anime-only"><span></span><span>井上織姫 / ORIHIME</span></p>
-        <h1 id="hero-title"><span class="journal-only">Stay curious.<br><em>Live softly.</em></span><span class="anime-only">把喜欢，<br><em>留在这一刻。</em></span></h1>
-        <p class="hero-description anime-only">那些不想忘记的画面，<br>和故事之外的每一天。</p>
-        <a class="explore-button liquid-glass" href="#notes">探索</a>
-      </div>
-      <div class="hello-stage">
-        <div class="orb-parallax" aria-hidden="true"><pre class="code-field"><code><span>const quiet = true;</span>
-<span>const notes = [];</span>
-<span>while (curious) {</span>
-<span>  notes.push(today);</span>
-<span>  breathe();</span>
-<span>}</span></code></pre><div class="glass-orb"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div></div>
-        <button class="sun-seed" type="button" aria-label="收集一束光" title="点一下，收集一束光"></button>
-        <div class="studio-word-wrap">
-          <button class="studio-word" type="button" aria-label="切换为暮色氛围" aria-pressed="false" title="轻触，换一种光线">
-          <svg viewBox="0 0 670 280" aria-hidden="true" class="glass-lettering">
-            <defs>
-              <path id="hello-tube" d="M70 214 C88 165 151 37 127 27 C87 8 49 238 92 209 C117 190 116 133 146 144 C173 153 125 221 175 220 C225 218 258 169 231 146 C207 127 182 173 194 200 C210 236 258 215 278 182 C307 126 352 29 323 25 C287 18 248 220 292 222 C333 219 374 118 396 54 C413 7 374 5 363 51 C343 106 315 225 365 224 C387 223 403 207 421 180 C450 135 504 130 513 160 C527 204 466 238 438 214 C403 180 464 129 513 160 C544 174 563 170 587 163"/>
-              <linearGradient id="tube-body" x1="0" y1="0" x2=".4" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#badff5"/><stop offset=".2" stop-color="#5f99cd"/><stop offset=".48" stop-color="#83b4d5"/><stop offset=".69" stop-color="#ccdfeb"/><stop offset=".86" stop-color="#7da8c4"/><stop offset="1" stop-color="#bbd8e7"/></linearGradient>
-              <linearGradient id="tube-shine" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".28" stop-color="#ccefff" stop-opacity=".5"/><stop offset=".58" stop-color="#f7fbff" stop-opacity="0"/><stop offset=".83" stop-color="#ffffff" stop-opacity=".65"/><stop offset="1" stop-color="#b7dff6" stop-opacity=".15"/></linearGradient>
-              <filter id="tube-shadow" x="-20%" y="-35%" width="145%" height="175%"><feGaussianBlur stdDeviation="7"/></filter>
-              <filter id="tube-soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.7"/></filter>
-            </defs>
-            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-              <use href="#hello-tube" stroke="#386384" stroke-width="38" opacity=".22" transform="translate(10 19)" filter="url(#tube-shadow)"/>
-              <use href="#hello-tube" stroke="#477caa" stroke-width="41" opacity=".5" transform="translate(4 5)"/>
-              <use href="#hello-tube" stroke="url(#tube-body)" stroke-width="39" opacity=".91"/>
-              <use href="#hello-tube" stroke="#d5eaf4" stroke-width="28" opacity=".2" transform="translate(-2 -2)"/>
-              <use href="#hello-tube" stroke="url(#tube-shine)" stroke-width="8" transform="translate(-7 -8)" filter="url(#tube-soft)"/>
-              <use href="#hello-tube" stroke="url(#tube-shine)" stroke-width="2" opacity=".9" transform="translate(-11 -11)"/>
-            </g>
-          </svg>
-          </button>
+
+      <!-- 3-Column Editorial Hero Footer Bar -->
+      <div class="hero-foot-bar">
+        <span class="hero-foot-left">拖拽光盘旋转 · 切换 01—05 浏览章节</span>
+        <div class="scroll-cue" aria-hidden="true"><span class="scroll-cue-line"></span></div>
+        <div class="hero-foot-right">
+          <span class="mono-dim" id="disc-counter">01 / 05</span>
+          <span class="clock-sep" aria-hidden="true">·</span>
+          <span>SHANGHAI <em class="live-clock" id="live-clock">--:--</em></span>
         </div>
       </div>
-      <button class="motion-toggle" type="button" aria-pressed="false" hidden aria-label="暂停动效"><span aria-hidden="true">Ⅱ</span></button>
-      <div class="egg-effects" aria-hidden="true"></div>
-      <p class="egg-message" role="status" aria-live="polite" aria-atomic="true"></p>
     </section>
 
-    <section class="notes-scene content-section" id="notes" aria-labelledby="notes-title" data-scene="02">
-      <div class="section-heading reveal"><div><p class="section-label"><span class="journal-only">THE JOURNAL</span><span class="anime-only">MEMORY FRAGMENTS</span></p><h2 id="notes-title"><span class="journal-only">随记</span><span class="anime-only">记忆的切片。</span></h2></div><div class="section-heading-actions"><button type="button" class="md-inline-trigger" data-open-md-studio aria-haspopup="dialog"><svg class="ui-icon" aria-hidden="true"><use href="#icon-markdown"/></svg><span>TXT 转 MD</span></button><a class="text-link" href="/notes/">全部随记</a></div></div>
-      <nav class="category-dock" aria-label="文章分类">
-        <% categories.forEach(function (category) { %><a href="/<%= category.path %>"><%= category.name.includes('技术') ? '技术与探索' : category.name.includes('爱好') ? '喜欢的世界' : category.name.includes('故事') ? '日常碎片' : category.name %></a><% }); %>
-      </nav>
-      <div class="notes-layout">
-        <div class="post-grid">
-          <% posts.slice(0, 3).forEach(function (post, index) { %>
-          <article class="post-card reveal">
-            <div class="post-art post-art-<%= index %>" aria-hidden="true"><span class="art-shape"></span><span class="art-symbol"><%= ['{ }', '*', '〰'][index] %></span></div>
-            <% const categoryNode = post.categories && typeof post.categories.first === 'function' ? post.categories.first() : null; const rawCategory = categoryNode ? categoryNode.name : ''; const postCategory = rawCategory.includes('技术') ? '技术与探索' : rawCategory.includes('爱好') ? '喜欢的世界' : rawCategory.includes('故事') ? '日常碎片' : rawCategory; %>
-            <div class="post-copy"><time datetime="<%= post.date.format('YYYY-MM-DD') %>"><%= dateLabel(post) %></time><% if (postCategory) { %><span class="post-category"><%= postCategory %></span><% } %><h3><a href="<%= postUrl(post) %>"><%= post.title %></a></h3></div>
-          </article>
+    <!-- ACT 02: Deep Pine Architectural Kinetic Marquee -->
+    <section class="marquee-band" aria-hidden="true">
+      <div class="marquee-row">
+        <div class="marquee-track">
+          <span>把想法写成工具</span><i class="star-mark">✦</i>
+          <span class="is-outline">ZPF2234.COM</span><i class="star-mark">✦</i>
+          <span>前端与 AI 折腾</span><i class="star-mark">✦</i>
+          <span class="is-outline">TXT TO MARKDOWN</span><i class="star-mark">✦</i>
+          <span>把想法写成工具</span><i class="star-mark">✦</i>
+          <span class="is-outline">ZPF2234.COM</span><i class="star-mark">✦</i>
+          <span>前端与 AI 折腾</span><i class="star-mark">✦</i>
+          <span class="is-outline">TXT TO MARKDOWN</span><i class="star-mark">✦</i>
+        </div>
+      </div>
+      <div class="marquee-row">
+        <div class="marquee-track marquee-track-reverse">
+          <span class="is-outline">2234 WORKBENCH</span><i class="star-mark">✦</i>
+          <span>慢慢写，慢慢生长</span><i class="star-mark">✦</i>
+          <span class="is-outline">OPTICAL JOURNAL</span><i class="star-mark">✦</i>
+          <span>代码 · 随记 · 音乐</span><i class="star-mark">✦</i>
+          <span class="is-outline">2234 WORKBENCH</span><i class="star-mark">✦</i>
+          <span>慢慢写，慢慢生长</span><i class="star-mark">✦</i>
+          <span class="is-outline">OPTICAL JOURNAL</span><i class="star-mark">✦</i>
+          <span>代码 · 随记 · 音乐</span><i class="star-mark">✦</i>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT 03: Warm Gallery Paper — Filterable Chronological Article Index + Tools Deck -->
+    <section class="paper-section" id="index" aria-labelledby="index-heading">
+      <div class="paper-inner">
+        <header class="index-header">
+          <div>
+            <p class="section-code">01 // CHRONOLOGICAL INDEX</p>
+            <h2 id="index-heading">全部随记 <sup id="index-visible-count"><%= count %></sup></h2>
+          </div>
+          <div class="index-filters" role="group" aria-label="按分类筛选文章">
+            <button type="button" class="index-filter" data-category="all" aria-pressed="true"><span>全部<sup><%= count %></sup></span></button>
+            <% categories.forEach(function (cat) { %>
+            <button type="button" class="index-filter" data-category="<%= cat.name %>" aria-pressed="false"><span><%= cat.name %><sup><%= cat.count %></sup></span></button>
+            <% }); %>
+          </div>
+        </header>
+
+        <div class="index-table" role="list">
+          <% posts.forEach(function (post, idx) { %>
+          <a class="index-row" role="listitem" href="<%= post.url %>" data-category="<%= post.category %>" data-cursor="read">
+            <span class="row-num"><%= String(idx + 1).padStart(2, '0') %></span>
+            <span class="row-main">
+              <strong class="row-title"><%= post.title %></strong>
+              <span class="row-excerpt"><%= post.excerpt %></span>
+            </span>
+            <span class="row-cat"><%= post.category %></span>
+            <span class="row-meta">
+              <time datetime="<%= post.dateIso %>"><%= post.dateFull %></time>
+              <span class="row-read"><%= post.readMinutes %> min</span>
+            </span>
+          </a>
           <% }); %>
         </div>
-        <div class="journal-aside">
-      <aside class="music-widget music-minimal liquid-glass" aria-label="音乐播放器">
-        <div class="music-heading"><svg class="ui-icon"><use href="#icon-music"/></svg><span>听一会儿</span><span class="music-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
-        <div class="music-track"><div class="music-record" aria-hidden="true"><span class="record-label">b.</span></div><div class="music-track-copy"><strong id="music-title">螺旋</strong><span id="music-artist">9Lana · Acoustic Ver.</span><span id="music-status" role="status">点击播放</span></div></div>
-        <div class="music-lyrics-preview" aria-label="当前歌词" aria-live="polite" aria-atomic="true"><span class="music-lyric-prev"></span><strong class="music-lyric-current">点击播放后显示歌词</strong><span class="music-lyric-next"></span></div>
-        <div class="music-controls">
-          <button type="button" class="music-restart" aria-label="从头播放" title="从头播放"><svg class="ui-icon" aria-hidden="true"><use href="#icon-restart"/></svg></button>
-          <button type="button" class="music-prev" aria-label="上一首" title="上一首" disabled><svg class="ui-icon" aria-hidden="true"><use href="#icon-prev"/></svg></button>
-          <button type="button" class="music-play" aria-label="播放音乐" aria-pressed="false"><svg class="ui-icon" aria-hidden="true"><use href="#icon-play"/></svg></button>
-          <button type="button" class="music-next" aria-label="下一首" title="下一首" disabled><svg class="ui-icon" aria-hidden="true"><use href="#icon-next"/></svg></button>
-          <button type="button" class="music-import" aria-label="添加本地音乐" title="添加本地音乐"><svg class="ui-icon" aria-hidden="true"><use href="#icon-upload"/></svg></button>
+
+        <div class="index-more-bar">
+          <a class="inline-underline-link" href="/notes/">前往完整笔记分页视图 →</a>
+          <a class="inline-underline-link" href="/archives/">按时间轴归档 →</a>
+          <a class="inline-underline-link" href="/atom.xml">RSS / Atom 订阅 →</a>
         </div>
-        <input class="music-seek" type="range" min="0" max="100" value="0" step="0.1" aria-label="音乐进度" disabled>
-        <div class="music-bottom"><span class="music-time">0:00 / 3:53</span><div class="music-volume"><button type="button" class="music-mute" aria-label="静音" aria-pressed="false"><svg class="ui-icon" aria-hidden="true"><use href="#icon-volume"/></svg></button><input type="range" min="0" max="1" value="0.35" step="0.01" aria-label="音量"></div></div>
-        <div class="music-options"><button type="button" class="music-loop" aria-label="播放模式：单曲循环，点击切换">单曲循环</button><select class="music-speed" aria-label="播放速度"><option value="0.75">0.75×</option><option value="1" selected>1× 倍速</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
-        <button class="music-lyrics-open" type="button" aria-haspopup="dialog">歌词与排版</button>
-        <dialog class="lyrics-dialog" aria-labelledby="lyrics-title">
-          <header class="lyrics-header"><div><p>正在聆听</p><h2 id="lyrics-title">螺旋</h2></div><button type="button" class="lyrics-close" aria-label="关闭歌词页">×</button></header>
-          <div class="lyrics-toolbar">
-            <label>字体<select class="lyrics-font"><option value="sans">简洁黑体</option><option value="serif">雅致宋体</option><option value="kai">手写楷体</option></select></label>
-            <label class="lyrics-size-label">字号 <output class="lyrics-size-value">22</output><input class="lyrics-size" type="range" min="16" max="34" step="1" value="22" aria-label="歌词字号"></label>
-            <button class="lyrics-import" type="button">导入歌词</button>
+
+        <!-- Tools & Works Deck -->
+        <div class="tools-block" id="tools">
+          <header class="tools-header">
+            <div>
+              <p class="section-code">02 // TOOLS &amp; PROJECTS</p>
+              <h2>正在打磨的工具</h2>
+            </div>
+            <button type="button" class="inline-action-btn" data-open-md-studio data-cursor="md">直接打开写 MD <kbd>M</kbd></button>
+          </header>
+
+          <div class="tools-grid">
+            <button type="button" class="tool-card tool-card-featured" data-open-md-studio data-cursor="md">
+              <div class="tool-card-top">
+                <span class="tool-tag">TOOL · BUILT-IN</span>
+                <svg class="ui-icon" aria-hidden="true"><use href="#icon-markdown"/></svg>
+              </div>
+              <h3>TXT 自动转 Markdown 工作台</h3>
+              <p>写纯文本或拖入本地 .txt 文件（自动识别 UTF-8 / GBK），即时整理成标题、列表、代码块、表格与 Hexo 博文，100% 本地完成。</p>
+              <div class="tool-card-foot">
+                <span>支持直接下载 .md · 快捷键 M</span>
+                <span class="tool-go">立即使用 →</span>
+              </div>
+            </button>
+
+            <a class="tool-card" href="https://github.com/zpf2234" target="_blank" rel="noopener noreferrer" data-cursor="action">
+              <div class="tool-card-top">
+                <span class="tool-tag">DESKTOP · 2026</span>
+                <svg class="ui-icon" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg>
+              </div>
+              <h3>2234 国赛数学建模与论文工坊</h3>
+              <p>面向全国大学生数学建模竞赛的桌面工作台，集成 DeepSeek Harness、Python 求解、证据审计、单文件 LaTeX 编译与摘要优化。</p>
+              <div class="tool-card-foot">
+                <span>Electron · Node · Python · TinyTeX</span>
+                <span class="tool-go">GitHub →</span>
+              </div>
+            </a>
           </div>
-          <div class="lyrics-body" tabindex="0" role="region" aria-label="歌词内容"><p class="lyrics-empty">还没有这首歌的歌词。<br><span>导入 LRC 可同步高亮，TXT 可直接阅读。</span></p></div>
-          <footer class="lyrics-footer"><button class="lyrics-play" type="button" aria-label="播放音乐">播放</button><span class="lyrics-clock">0:00 / 3:53</span><label><input class="lyrics-follow" type="checkbox" checked> 自动跟随</label></footer>
-          <p class="lyrics-status" role="status">歌词只在本页使用，不会上传。</p>
-          <input class="lyrics-file" type="file" accept=".lrc,.txt,text/plain" hidden>
-        </dialog>
-        <details class="music-playlist"><summary>播放列表 <span class="music-count">1 首</span></summary><ol class="music-tracks"></ol><p>本地歌曲仅在本页使用，刷新后需重新添加。</p></details>
-        <input class="music-file" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac,.opus" multiple hidden>
-        <audio id="blog-audio" data-src="/music/rasen-acoustic.mp3" data-title="螺旋" data-artist="9Lana · Acoustic Ver." data-lyrics="/music/lyrics/rasen-acoustic.lrc" preload="metadata" loop></audio>
-        <noscript>启用 JavaScript 后即可使用播放器。</noscript>
-      </aside>
-          <p class="aside-note">不急着抵达。<br>也记得看看沿途的风景。<span>Take your time.</span></p>
         </div>
       </div>
     </section>
 
-    <section class="interest-scene content-section" id="interests" aria-labelledby="life-title" data-scene="03">
-      <div class="interest-visual" aria-hidden="true"><span class="petal p1"></span><span class="petal p2"></span><span class="petal p3"></span><span class="petal p4"></span><span class="flower-heart"></span></div>
-      <div class="life-copy reveal"><p class="section-label">OFF THE SCREEN</p><h2 id="life-title">不必有用，<br><em>喜欢就很好。</em></h2><p>动画、音乐，和生活里偶然遇见的小事。<br>它们不解决问题，但让日子变得具体。</p></div>
-    </section>
+    <!-- ACT 04: Deep Pine Interactive Physics Toybox & Editorial Colophon -->
+    <section class="toybox-section" aria-labelledby="toybox-heading">
+      <div class="toybox-inner">
+        <div class="toybox-head">
+          <div>
+            <p class="section-code section-code-dark">03 // PLAYGROUND &amp; COLOPHON</p>
+            <h2 id="toybox-heading">保持好奇，<em>随手玩玩。</em></h2>
+          </div>
+          <p class="toybox-note">抓起下面的技术栈与兴趣标签随便甩一甩；点击「TXT → MD」标签也能直接开始写文档。</p>
+        </div>
 
-    <section class="about-scene content-section" id="about" aria-labelledby="about-title" data-scene="04">
-      <div class="about-main reveal"><p class="section-label">A NOTE FROM ME</p><h2 id="about-title">Hi, I'm <em>boki.</em></h2><p>平时做开发，偶尔折腾 AI。<br>这个小站，是我留给好奇心的一小块地方。</p><a class="text-link" href="/about/">多认识我一点</a></div>
-      <div class="about-signature" aria-hidden="true">Keep<br><em>growing.</em><span>✳</span></div>
+        <div class="physics-pit" id="physics-pit" aria-label="可拖拽互动的技术与兴趣标签池"></div>
+      </div>
+
+      <footer class="site-footer">
+        <div class="footer-left">
+          <span class="footer-brand">boki</span>
+          <span>© <%= year %> · zpf2234.com · 慢慢写，慢慢生长。</span>
+        </div>
+        <div class="footer-right">
+          <button type="button" class="footer-btn" id="replay-intro">↻ 重播开场</button>
+          <button type="button" class="footer-btn" data-open-md-studio>写 MD</button>
+          <a href="/notes/">随记</a>
+          <a href="/link/">友链</a>
+          <a href="https://github.com/zpf2234" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="#top">回到顶部 ↑</a>
+        </div>
+      </footer>
     </section>
   </main>
-  <footer class="site-footer"><a class="footer-brand" href="#begin">boki<span>·</span></a><span>© <%= year %> · 慢慢写，慢慢生长。</span><div><a href="https://github.com/zpf2234" target="_blank" rel="noopener noreferrer">GitHub</a><a href="/link/">友邻</a><a href="#begin">回到顶部</a></div></footer>
 
+  <audio id="stage-audio" data-src="/music/rasen-acoustic.mp3" preload="none" loop></audio>
+
+  <!-- TXT -> Markdown Studio Dialog -->
   <dialog class="md-studio-dialog" aria-labelledby="md-studio-title">
     <header class="md-studio-header">
       <div>

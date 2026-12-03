@@ -125,6 +125,33 @@ aside:
   card_webinfo:
     enable: false
     post_count: true
+  card_weixin:
+    enable: false
+
+reward:
+  enable: false
+  QR_code: []
+
+footer:
+  owner:
+    enable: true
+    since: 2026
+  socialBar:
+    enable: false
+  list:
+    enable: false
+  footerBar:
+    enable: true
+    authorLink: https://zpf2234.com
+    cc:
+      enable: false
+    sublinkList:
+      - title: 首页
+        link: /
+      - title: 随记
+        link: /notes/
+      - title: GitHub
+        link: https://github.com/zpf2234
 
 busuanzi:
   site_uv: false
@@ -245,11 +272,6 @@ CDN:
 
 inject:
   head:
-    - <script src="/js/blog-style.js"></script>
-    - <link rel="stylesheet" href="/css/blog-custom.css">
-    - <link rel="stylesheet" href="/css/liquid-glass.css">
     - <link rel="stylesheet" href="/css/journey-reading.css">
-    - <link rel="stylesheet" href="/css/blog-style.css">
   bottom:
     - <script src="/js/site-enhance.js"></script>
-    - <script src="/js/liquid-glass.js"></script>

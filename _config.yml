@@ -41,7 +41,7 @@ pagination_dir: page
 theme: anzhiyu
 
 search:
-  path: /local-search.xml
+  path: local-search.xml
   field: post
   content: true
   format: html

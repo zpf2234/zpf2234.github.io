@@ -1,11 +1,252 @@
-/* Shared palette for AnZhiYu reading pages; the existing reader stays intact. */
-:root{--boki-main:#658370;--boki-link:#4e735d;--boki-soft:#edf0e7;--boki-ink:#273d36;--anzhiyu-main:#658370;--anzhiyu-theme:#658370;--anzhiyu-main-op:#65837022;--anzhiyu-main-op-deep:#65837044;--anzhiyu-theme-op:#65837022;--anzhiyu-theme-op-deep:#65837044}
-html[data-theme=light]{--anzhiyu-background:#f4f4ed;--anzhiyu-card-bg:#fafbf5;--anzhiyu-fontcolor:#273d36;--anzhiyu-secondtext:#68766e;--anzhiyu-card-border:#dce3d7}
-html[data-theme=dark]{--anzhiyu-background:#18221e;--anzhiyu-card-bg:#222e27;--anzhiyu-fontcolor:#e0e8dc;--anzhiyu-secondtext:#a4b1a7;--anzhiyu-card-border:#3b4b40}
-body{background:var(--anzhiyu-background)}#page-header #nav{background:var(--anzhiyu-card-bg)!important;border-bottom:1px solid var(--anzhiyu-card-border);backdrop-filter:blur(16px)}#nav #site-name .boki-brand-mark{color:var(--anzhiyu-fontcolor)!important}#nav #site-name .boki-brand-cn{color:var(--anzhiyu-fontcolor)!important}#nav #menus .menus_item>.site-page,#nav #nav-right,#nav #nav-right a,#nav #nav-right i{color:var(--anzhiyu-fontcolor)!important}
-#post,#page,.article-sort,.recent-post-item,#aside-content .card-widget{border-color:var(--anzhiyu-card-border)!important}#post{font-size:17px;line-height:1.95}#article-container{font-size:17px;line-height:1.95}#article-container h2{border-left-color:#658370}#article-container a:not(.headerlink){color:var(--boki-link)}[data-theme=dark] #article-container a:not(.headerlink){color:#a9c8ae}#footer{background:var(--anzhiyu-background)!important;color:var(--anzhiyu-secondtext)}#footer a{color:var(--anzhiyu-secondtext)}#pagination .page-number.current{background:#658370!important}.category-lists a:hover,.tag-cloud-list a:hover{color:#658370!important}
-@media(max-width:760px){#article-container{font-size:16px;line-height:1.9}}
-#page-header.post-bg::before{background:linear-gradient(90deg,color-mix(in srgb,var(--anzhiyu-card-bg) 82%,transparent),color-mix(in srgb,var(--anzhiyu-card-bg) 40%,transparent))!important}
-#page-header #post-info,#page-header #post-info .post-title,#page-header #post-info #post-meta,#page-header #post-info a,#page-header #post-info span,#page-header #post-info time,#page-header #post-info i{color:var(--anzhiyu-fontcolor)!important;text-shadow:none!important}
-#page-header #post-info .post-meta-original,#page-header #post-info .post-meta-categories a{background:#79948226!important;border-color:#79948240!important}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*:before,*:after{animation:none!important;transition:none!important}}
+/* Unified Architectural Pine × Warm Gallery Paper theme for all Anzhiyu inner pages. */
+:root {
+  --boki-main: #0F5C4E;
+  --boki-link: #0F5C4E;
+  --boki-accent: #E8B87D;
+  --boki-paper: #F2F1EC;
+  --boki-card: #FAF9F5;
+  --boki-ink: #121B18;
+  --boki-muted: #5C6762;
+  --boki-rule: #DDD9CE;
+
+  --anzhiyu-main: #0F5C4E;
+  --anzhiyu-theme: #0F5C4E;
+  --anzhiyu-main-op: rgba(15, 92, 78, 0.12);
+  --anzhiyu-main-op-deep: rgba(15, 92, 78, 0.24);
+  --anzhiyu-theme-op: rgba(15, 92, 78, 0.12);
+  --anzhiyu-theme-op-deep: rgba(15, 92, 78, 0.24);
+}
+
+html[data-theme="light"] {
+  --anzhiyu-background: #F2F1EC;
+  --anzhiyu-card-bg: #FAF9F5;
+  --anzhiyu-card-bg-op: rgba(250, 249, 245, 0.92);
+  --anzhiyu-fontcolor: #121B18;
+  --anzhiyu-secondtext: #5C6762;
+  --anzhiyu-card-border: #DDD9CE;
+  --anzhiyu-secondbg: #ECEAE2;
+  --anzhiyu-maskbg: rgba(242, 241, 236, 0.88);
+  --anzhiyu-hovertext: #0F5C4E;
+}
+
+html[data-theme="dark"] {
+  --boki-main: #E8B87D;
+  --boki-link: #E8B87D;
+  --anzhiyu-main: #E8B87D;
+  --anzhiyu-theme: #E8B87D;
+  --anzhiyu-main-op: rgba(232, 184, 125, 0.16);
+  --anzhiyu-main-op-deep: rgba(232, 184, 125, 0.28);
+  --anzhiyu-theme-op: rgba(232, 184, 125, 0.16);
+  --anzhiyu-background: #0B1F1B;
+  --anzhiyu-card-bg: #112722;
+  --anzhiyu-card-bg-op: rgba(17, 39, 34, 0.92);
+  --anzhiyu-fontcolor: #F0EFEA;
+  --anzhiyu-secondtext: #9DB0A8;
+  --anzhiyu-card-border: rgba(242, 240, 232, 0.14);
+  --anzhiyu-secondbg: #17322C;
+  --anzhiyu-hovertext: #E8B87D;
+}
+
+body {
+  background: var(--anzhiyu-background) !important;
+  color: var(--anzhiyu-fontcolor) !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+}
+
+/* Crisp Editorial Header & Brand (fixes washed-out logo and sticky back-to-top contrast) */
+#page-header #nav {
+  background: color-mix(in srgb, var(--anzhiyu-card-bg) 90%, transparent) !important;
+  border-bottom: 1px solid var(--anzhiyu-card-border) !important;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: none !important;
+}
+#nav #site-name,
+#nav #site-name .title,
+#nav #site-name .boki-brand-mark,
+#nav #site-name .boki-brand-cn {
+  color: var(--anzhiyu-fontcolor) !important;
+  -webkit-text-fill-color: var(--anzhiyu-fontcolor) !important;
+  background: none !important;
+  text-shadow: none !important;
+}
+#nav #site-name .boki-brand-mark {
+  font-family: Georgia, "Noto Serif SC", serif;
+  font-style: italic;
+  font-weight: 600;
+  margin-right: 4px;
+}
+#nav #menus .menus_item > .site-page,
+#nav #nav-right,
+#nav #nav-right a,
+#nav #nav-right i,
+#nav #page-name-text,
+#nav #page-name {
+  color: var(--anzhiyu-fontcolor) !important;
+  text-shadow: none !important;
+}
+#nav #page-name:hover {
+  background: var(--anzhiyu-secondbg) !important;
+  color: var(--anzhiyu-main) !important;
+}
+
+/* Clean Top Theme Toggle Button */
+#page-header #nav #nav-right > #boki-theme-toggle-wrap {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+}
+#boki-theme-toggle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--anzhiyu-card-border);
+  background: var(--anzhiyu-secondbg);
+  color: var(--anzhiyu-fontcolor);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+#boki-theme-toggle:hover {
+  border-color: var(--anzhiyu-main);
+  transform: translateY(-1px);
+}
+#page-header #nav #nav-right > #randomPost_button { display: none !important; }
+
+/* Article & Page Banner — High-Contrast Paper/Pine Overlay */
+#page-header.post-bg,
+#page-header.not-home-page {
+  background-color: var(--anzhiyu-secondbg) !important;
+}
+#page-header.post-bg::before,
+#page-header.not-home-page::before {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--anzhiyu-background) 88%, transparent) 0%,
+    color-mix(in srgb, var(--anzhiyu-background) 96%, transparent) 100%
+  ) !important;
+}
+#page-header #post-top-bg { opacity: 0.14 !important; }
+#page-header #post-info,
+#page-header #post-info .post-title,
+#page-header #post-info #post-meta,
+#page-header #post-info a,
+#page-header #post-info span,
+#page-header #post-info time,
+#page-header #post-info i,
+#page-header #page-site-info #site-title {
+  color: var(--anzhiyu-fontcolor) !important;
+  text-shadow: none !important;
+}
+#page-header #post-info .post-title {
+  font-family: Georgia, "Noto Serif SC", "Songti SC", serif !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.02em;
+}
+#page-header #post-info .post-meta-original,
+#page-header #post-info .post-meta-categories a,
+#page-header #post-info .post-meta__tags {
+  background: var(--anzhiyu-secondbg) !important;
+  color: var(--anzhiyu-fontcolor) !important;
+  border: 1px solid var(--anzhiyu-card-border) !important;
+  border-radius: 999px !important;
+}
+
+/* Cards, Sidebar & Reading Surface */
+#post,
+#page,
+.article-sort,
+#recent-posts > .recent-post-item,
+#aside-content .card-widget {
+  background: var(--anzhiyu-card-bg) !important;
+  border: 1px solid var(--anzhiyu-card-border) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+}
+
+/* Calm Sidebar Author Card (replaces loud green gradient card) */
+#aside-content .card-info {
+  background: var(--anzhiyu-card-bg) !important;
+  color: var(--anzhiyu-fontcolor) !important;
+}
+#aside-content .card-info::before { display: none !important; }
+#aside-content .card-info .author-info__name,
+#aside-content .card-info .author-info__description,
+#aside-content .card-info .card-info-data a,
+#aside-content .card-info .card-info-data .headline,
+#aside-content .card-info .card-info-data .length-num,
+#aside-content .card-info .author-info__top-group {
+  color: var(--anzhiyu-fontcolor) !important;
+  -webkit-text-fill-color: var(--anzhiyu-fontcolor) !important;
+  background: none !important;
+}
+#aside-content .card-info .author-info__description,
+#aside-content .card-info .card-info-data .headline {
+  color: var(--anzhiyu-secondtext) !important;
+  -webkit-text-fill-color: var(--anzhiyu-secondtext) !important;
+}
+#aside-content .card-info #card-info-btn {
+  background: var(--anzhiyu-fontcolor) !important;
+  color: var(--anzhiyu-background) !important;
+  border-radius: 999px !important;
+}
+
+/* Hide Anzhiyu promotional banner / unused clutter */
+#aside-content .card-weixin,
+#home_top,
+.banners-title { display: none !important; }
+
+/* Article Typography */
+#post,
+#article-container {
+  font-size: 16.5px;
+  line-height: 1.9;
+  color: var(--anzhiyu-fontcolor);
+}
+#article-container h1,
+#article-container h2,
+#article-container h3 {
+  font-family: Georgia, "Noto Serif SC", "Songti SC", serif;
+  font-weight: 500;
+  color: var(--anzhiyu-fontcolor);
+}
+#article-container h2 {
+  border-left: 3px solid var(--anzhiyu-main);
+  padding-left: 12px;
+}
+#article-container a:not(.headerlink) {
+  color: var(--boki-link);
+  border-bottom: 1px solid color-mix(in srgb, var(--boki-link) 35%, transparent);
+}
+#article-container blockquote {
+  border-left: 3px solid var(--anzhiyu-main);
+  background: var(--anzhiyu-secondbg);
+  color: var(--anzhiyu-secondtext);
+}
+
+/* Footer & Pagination */
+#footer,
+#footer-bar {
+  background: var(--anzhiyu-background) !important;
+  color: var(--anzhiyu-secondtext) !important;
+  border-top: 1px solid var(--anzhiyu-card-border);
+}
+#footer a,
+#footer-bar a { color: var(--anzhiyu-secondtext) !important; }
+#footer a:hover,
+#footer-bar a:hover { color: var(--anzhiyu-fontcolor) !important; }
+#pagination .page-number.current {
+  background: var(--anzhiyu-fontcolor) !important;
+  color: var(--anzhiyu-background) !important;
+}
+
+@media (max-width: 760px) {
+  #post, #article-container { font-size: 15.5px; line-height: 1.85; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
