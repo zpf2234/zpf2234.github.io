@@ -20,15 +20,16 @@
   <link rel="alternate" type="application/atom+xml" title="<%= blog.title %> Atom Feed" href="/atom.xml">
   <link rel="canonical" href="<%= blog.url %>/">
   <link rel="icon" href="/img/boki-mark.svg" type="image/svg+xml">
+  <% const buildVer = Date.now().toString(36); %>
   <link rel="preconnect" href="https://fonts.loli.net" crossorigin>
   <link rel="stylesheet" href="https://fonts.loli.net/css2?family=Noto+Serif+Display:ital,wght@0,300;0,400;1,300;1,400&family=Noto+Serif+SC:wght@300;400;500&display=swap">
-  <link rel="stylesheet" href="/css/boki-studio.css">
-  <link rel="stylesheet" href="/css/md-studio.css">
-  <script defer src="/js/work-sculptures.js"></script>
-  <script defer src="/js/particle-stage.js"></script>
-  <script defer src="/js/boki-kinetic.js"></script>
-  <script defer src="/js/txt-to-md.js"></script>
-  <script defer src="/js/md-studio.js"></script>
+  <link rel="stylesheet" href="/css/boki-studio.css?v=<%= buildVer %>">
+  <link rel="stylesheet" href="/css/md-studio.css?v=<%= buildVer %>">
+  <script defer src="/js/work-sculptures.js?v=<%= buildVer %>"></script>
+  <script defer src="/js/boki-kinetic.js?v=<%= buildVer %>"></script>
+  <script defer src="/js/particle-stage.js?v=<%= buildVer %>"></script>
+  <script defer src="/js/txt-to-md.js?v=<%= buildVer %>"></script>
+  <script defer src="/js/md-studio.js?v=<%= buildVer %>"></script>
 </head>
 <body class="boki-home">
   <!-- Full-Viewport Ultramarine Preloader Curtain -->
@@ -257,7 +258,7 @@
       </div>
     </section>
 
-    <!-- ACT 4: 3D Spatial Work & Notes Corridor -->
+    <!-- ACT 4: True 1000px 3D Camera Rig Work & Notes Corridor (.world) -->
     <section id="work" aria-label="精选作品与随记长廊">
       <div class="work-sticky">
         <div class="work-intro" id="work-intro">
@@ -265,19 +266,21 @@
           <p>六件作品与随记，在长廊里慢慢走过。<br>点开任意一件，看它的细节。</p>
         </div>
 
-        <div class="corridor-stage">
+        <div class="world" id="corridor-world">
           <% corridorItems.forEach(function (item, idx) { %>
           <button type="button"
-            class="corridor-card"
+            class="corridor-card <%= idx % 2 === 0 ? 'is-left' : 'is-right' %>"
             data-open-detail="<%= idx %>"
             data-title="<%= item.title %>"
             data-sub="<%= item.subtitle %>"
             data-cursor="<%= item.action === 'md' ? 'md' : 'view' %>">
-            <div class="corridor-media" data-sculpture="<%= item.sculpture %>"></div>
+            <div class="corridor-media">
+              <div class="corridor-media-inner" data-sculpture="<%= item.sculpture %>"></div>
+            </div>
             <div class="corridor-cap">
-              <h3><%= item.title %></h3>
-              <span class="cap-en"><%= item.enTitle %></span>
-              <span class="cap-meta"><%= item.subtitle %><br><%= item.stack %></span>
+              <span class="cap-line"><span><h3><%= item.title %></h3></span></span>
+              <span class="cap-line"><span><em class="cap-en"><%= item.enTitle %></em></span></span>
+              <span class="cap-line"><span><small class="cap-meta"><%= item.subtitle %> · <%= item.stack %></small></span></span>
             </div>
           </button>
           <% }); %>
@@ -405,6 +408,11 @@
       </footer>
     </section>
   </main>
+
+  <!-- Seamless FLIP Zoom Transition Layer (#transit) -->
+  <div class="transit" id="transit" aria-hidden="true">
+    <div class="transit-art" id="transit-art"></div>
+  </div>
 
   <!-- 50/50 Split-Screen Detail Drawer -->
   <aside class="detail" id="detail-drawer" hidden aria-modal="true" role="dialog" aria-label="作品与随记详情">

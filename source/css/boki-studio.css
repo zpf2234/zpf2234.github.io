@@ -441,78 +441,112 @@ body.theme-paper #musicToggle.is-playing {
 @keyframes mq-l { from { transform: translateX(0) skewX(var(--skew, 0deg)); } to { transform: translateX(-50%) skewX(var(--skew, 0deg)); } }
 @keyframes mq-r { from { transform: translateX(-50%) skewX(var(--skew, 0deg)); } to { transform: translateX(0) skewX(var(--skew, 0deg)); } }
 
-/* ── ACT 4: 3D Spatial Work Corridor (#work) ── */
+/* ── ACT 4: True 1000px .world 3D Camera Corridor (#work — exact gallery immersion!) ── */
 #work {
   position: relative;
-  height: 580vh;
+  height: 590vh; /* 6 * 75 + 140 vh */
+  z-index: 2;
 }
 .work-sticky {
   position: sticky;
   top: 0;
   height: 100svh;
   overflow: hidden;
-  perspective: 820px;
-  perspective-origin: 50% 48%;
-  transform-style: preserve-3d;
+  perspective: 1000px;
+  perspective-origin: 50% 46%;
 }
 .work-intro {
   position: absolute;
   left: var(--pad);
   top: 50%;
   transform: translateY(-50%);
+  transform-origin: left center;
   z-index: 3;
   pointer-events: none;
-  will-change: transform, opacity;
+  will-change: transform, opacity, filter;
 }
 .work-intro h2 {
   font-family: var(--serif);
   font-style: italic;
   font-weight: 300;
-  font-size: clamp(78px, 12.5vw, 216px);
+  font-size: clamp(80px, 13vw, 224px);
   line-height: 0.86;
   letter-spacing: -0.045em;
   color: var(--fg);
 }
 .work-intro p {
   margin-top: 28px;
-  font-size: 15.5px;
-  line-height: 1.85;
+  font-size: 16px;
+  line-height: 1.82;
   color: var(--fg-2);
 }
 
-.corridor-stage {
+.world {
   position: absolute;
-  inset: 0;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
   transform-style: preserve-3d;
-  display: grid;
-  place-items: center;
+  will-change: transform;
 }
 .corridor-card {
   position: absolute;
-  display: flex;
-  align-items: center;
-  gap: 26px;
-  text-align: left;
+  left: 0;
+  top: 0;
+  width: clamp(220px, 20vw, 344px);
   transform-style: preserve-3d;
   will-change: transform, opacity;
 }
 .corridor-media {
-  width: clamp(230px, 24vw, 360px);
-  aspect-ratio: 1 / 1;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background-color: var(--ultra);
+  -webkit-mask-image: radial-gradient(ellipse 62% 58% at 50% 52%, #000 55%, transparent 100%);
+  mask-image: radial-gradient(ellipse 62% 58% at 50% 52%, #000 55%, transparent 100%);
+}
+.corridor-media-inner {
+  width: 100%;
+  height: 100%;
   background-size: cover;
   background-position: center;
-  background-color: var(--ultra);
-  -webkit-mask-image: radial-gradient(ellipse 68% 68% at 50% 50%, #000 56%, transparent 100%);
-  mask-image: radial-gradient(ellipse 68% 68% at 50% 50%, #000 56%, transparent 100%);
-  flex-shrink: 0;
+  transform: scale(1.10);
+  transition: transform 1.2s var(--ease);
+}
+.corridor-card:hover .corridor-media-inner {
+  transform: scale(1.01);
 }
 .corridor-cap {
-  max-width: 240px;
-  opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
+  position: absolute;
+  top: 30%;
+  width: max-content;
+  max-width: 260px;
+  pointer-events: none;
 }
-.corridor-card.is-near .corridor-cap { opacity: 1; transform: none; }
+.corridor-card.is-left .corridor-cap {
+  right: calc(100% + 24px);
+  text-align: right;
+}
+.corridor-card.is-right .corridor-cap {
+  left: calc(100% + 24px);
+  text-align: left;
+}
+.cap-line {
+  display: block;
+  overflow: clip;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.04em;
+}
+.cap-line > span {
+  display: block;
+  transform: translateY(108%);
+  transition: transform 0.88s var(--ease);
+}
+.corridor-card.is-near .cap-line:nth-child(1) > span { transform: translateY(0); transition-delay: 0s; }
+.corridor-card.is-near .cap-line:nth-child(2) > span { transform: translateY(0); transition-delay: 0.06s; }
+.corridor-card.is-near .cap-line:nth-child(3) > span { transform: translateY(0); transition-delay: 0.12s; }
 .corridor-cap h3 {
   font-family: var(--song);
   font-weight: 500;
@@ -531,10 +565,11 @@ body.theme-paper #musicToggle.is-playing {
 }
 .corridor-cap .cap-meta {
   display: block;
-  margin-top: 12px;
+  margin-top: 10px;
   font-size: 12.5px;
   line-height: 1.6;
   color: var(--fg-2);
+  white-space: normal;
 }
 
 .work-hud {
@@ -557,10 +592,13 @@ body.theme-paper #musicToggle.is-playing {
 .work-hud-right { justify-self: end; display: inline-flex; align-items: baseline; gap: 20px; }
 #work-hud-count { font-family: var(--serif); font-style: italic; font-weight: 300; font-size: 19px; color: var(--fg); font-variant-numeric: tabular-nums; }
 
-/* ── ACT 5: Starlight Bridge & Seamless Radial Light Polarity Shift (#bridge) ── */
+/* ── ACT 5: Seamless Overlap Bridge (-100vh) + 3D ∞ Möbius Strip + Singularity Light Flood ── */
 #bridge {
   position: relative;
-  height: 360vh;
+  height: 460vh;
+  margin-top: -100vh;
+  z-index: 3;
+  pointer-events: none;
 }
 .bridge-sticky {
   position: sticky;
@@ -569,7 +607,7 @@ body.theme-paper #musicToggle.is-playing {
   overflow: hidden;
   display: grid;
   place-items: center;
-  perspective: 840px;
+  perspective: 1000px;
   perspective-origin: 50% 50%;
   transform-style: preserve-3d;
 }
@@ -591,7 +629,7 @@ body.theme-paper #musicToggle.is-playing {
 .beat-line { display: block; }
 .bridge-beat .ch {
   display: inline-block;
-  transform: translate3d(calc(var(--dx) * var(--scatter, 1)), calc(var(--dy) * var(--scatter, 1)), calc(var(--dz) * var(--scatter, 1)));
+  will-change: transform, opacity;
 }
 .beat-sub {
   margin-top: 26px;
@@ -606,24 +644,24 @@ body.theme-paper #musicToggle.is-playing {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 84px;
-  height: 84px;
+  width: 24vmax;
+  height: 24vmax;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--paper) 64%, rgba(238, 240, 250, 0.98) 82%, transparent 100%);
+  background: radial-gradient(circle, var(--paper) 58%, rgba(238, 240, 250, 0.96) 78%, transparent 100%);
   transform: translate(-50%, -50%) scale(0);
   opacity: 0;
   pointer-events: none;
   z-index: 5;
 }
 
-/* ── ACT 6: Filterable Paper Index (#index — transparent bg so body.theme-paper crossfades seamlessly!) ── */
+/* ── ACT 6: Filterable Paper Index (#index — -100vh seamless entry under radial light flood!) ── */
 #index {
   position: relative;
   z-index: 6;
-  margin-top: -32vh;
+  margin-top: -100vh;
   background: transparent;
   color: inherit;
-  padding: clamp(80px, 11vw, 140px) var(--pad);
+  padding: clamp(96px, 12vw, 150px) var(--pad);
 }
 .index-inner { max-width: 1220px; margin: 0 auto; }
 .index-head {
@@ -726,7 +764,26 @@ body.theme-paper #musicToggle.is-playing {
 .index-foot a { border-bottom: 1px solid var(--rule-light); padding-bottom: 2px; transition: color 0.2s, border-color 0.2s; }
 .index-foot a:hover { color: var(--ink); border-color: var(--ink); }
 
-/* ── 50/50 Split-Screen Detail Drawer (.detail) ── */
+/* ── Seamless FLIP Zoom Transition (.transit) + 50/50 Detail Drawer (.detail) ── */
+.transit {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 3200;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+  background: var(--ultra);
+  -webkit-mask-image: radial-gradient(ellipse 64% 60% at 50% 52%, #000 56%, transparent 100%);
+  mask-image: radial-gradient(ellipse 64% 60% at 50% 52%, #000 56%, transparent 100%);
+  will-change: transform, width, height;
+}
+.transit-art {
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+}
 .detail {
   position: fixed;
   inset: 0;
@@ -745,12 +802,12 @@ body.theme-paper #musicToggle.is-playing {
   padding: 48px;
 }
 .detail-art-img {
-  width: min(460px, 82%);
-  aspect-ratio: 1 / 1;
+  width: min(390px, 76%);
+  aspect-ratio: 2 / 3;
   background-size: cover;
   background-position: center;
-  -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 56%, transparent 100%);
-  mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 56%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 64% 60% at 50% 52%, #000 56%, transparent 100%);
+  mask-image: radial-gradient(ellipse 64% 60% at 50% 52%, #000 56%, transparent 100%);
 }
 .detail-right {
   background: var(--paper);

@@ -6,11 +6,12 @@ const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..', 'public');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 
-const links = [...new Set([...html.matchAll(/(?:href|src|data-src)="(\/[^"#]*)"/g)].map(m => m[1]))];
+const links = [...new Set([...html.matchAll(/(?:href|src|data-src)="(\/[^"#?]*)(?:\?[^"#]*)?"/g)].map(m => m[1]))];
 const missing = links.filter(link => !fs.existsSync(path.join(root, link.endsWith('/') ? link + 'index.html' : link)));
 assert.deepEqual(missing, [], 'Homepage links and local resources must exist');
 
 assert(html.includes('/css/boki-studio.css') && html.includes('/js/work-sculptures.js') && html.includes('/js/particle-stage.js') && html.includes('/js/boki-kinetic.js'), 'Kinetic editorial assets must be loaded');
+assert(html.includes('id="corridor-world"') && html.includes('id="transit"'), '3D .world camera rig and FLIP transit layer must be present');
 assert(html.includes('id="loader"') && html.includes('id="loader-counter"'), 'Preloader curtain must be present');
 assert(html.includes('id="gl"') && html.includes('hero-petal'), 'Particle canvas and petals must be present');
 assert(html.includes('id="work"') && html.includes('id="bridge"') && html.includes('id="index"'), 'Corridor, bridge, and paper index sections must be present');

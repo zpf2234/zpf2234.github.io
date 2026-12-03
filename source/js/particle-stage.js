@@ -6,10 +6,11 @@
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isMobile = window.innerWidth < 760;
-  // 54,000 GPU particles on desktop (48,000 sculptural morphing + 6,000 3D deep-space stardust/pollen)
-  const COUNT = isMobile ? 19000 : 48000;
-  const AMBIENT = isMobile ? 2600 : 6000;
+  // 92,000 GPU particles on desktop (80,000 sculptural morphing + 12,000 3D deep-space stars/pollen)
+  const COUNT = isMobile ? 26000 : 80000;
+  const AMBIENT = isMobile ? 4000 : 12000;
   const TOTAL = COUNT + AMBIENT;
+  const FOV = 1000; // Matches CSS .work-sticky & .bridge-sticky { perspective: 1000px } 1:1!
 
   let W = window.innerWidth;
   let H = window.innerHeight;
@@ -32,12 +33,10 @@
     return [x3, y3, z2];
   }
 
-  // Build 3x3 rotation matrix once per frame (zero trig inside 54k particle loop!)
   function makeMat3(rx, ry, rz) {
     const cx = Math.cos(rx), sx = Math.sin(rx);
     const cy = Math.cos(ry), sy = Math.sin(ry);
     const cz = Math.cos(rz), sz = Math.sin(rz);
-    // Combined Rz * Ry * Rx matching rot3D()
     return [
       cy * cz,                 sx * sy * cz - cx * sz,  cx * sy * cz + sx * sz,
       cy * sz,                 sx * sy * sz + cx * cz,  cx * sy * sz - sx * cz,
@@ -87,11 +86,11 @@
     }
 
     const edgeQuota = Math.floor(count * 0.48);
-    const haloQuota = edgeQuota + Math.floor(count * 0.08); // Soft stardust aura around letterforms!
+    const haloQuota = edgeQuota + Math.floor(count * 0.08);
 
     for (let i = 0; i < count; i++) {
       let pt;
-      let mode = 0; // 0=edge, 1=halo, 2=inner
+      let mode = 0;
       if (i < edgeQuota && edgePts.length > 0) {
         pt = edgePts[(i * 97) % edgePts.length];
         mode = 0;
@@ -105,10 +104,10 @@
         pt = [0, 0];
       }
 
-      const jitter = mode === 0 ? 0.9 : (mode === 1 ? 16.0 : 2.1);
+      const jitter = mode === 0 ? 0.9 : (mode === 1 ? 15.0 : 2.1);
       pos[i * 3 + 0] = pt[0] + (Math.random() - 0.5) * jitter;
       pos[i * 3 + 1] = pt[1] + (Math.random() - 0.5) * jitter;
-      pos[i * 3 + 2] = (Math.random() - 0.5) * (mode === 0 ? 14 : (mode === 1 ? 85 : 44));
+      pos[i * 3 + 2] = (Math.random() - 0.5) * (mode === 0 ? 16 : (mode === 1 ? 80 : 42));
 
       const r = Math.random();
       tone[i] = mode === 0
@@ -119,25 +118,22 @@
     return { pos, tone };
   }
 
-  // ── 2. Lush 48,000-Particle 3D Semi-Double Crabapple Blossom Branch (盛放西府海棠花枝 — Seamless Closed Petals!) ──
+  // ── 2. Lush 48,000-Particle 3D Semi-Double Crabapple Blossom Branch (盛放西府海棠花枝) ──
   function buildCrabappleSculpture(count, radius, withBranch) {
     const pos = new Float32Array(count * 3);
     const tone = new Float32Array(count);
     const R = radius;
 
-    // Painter's Order (Back-to-Front)
     const qTwig = Math.floor(count * (withBranch ? 0.065 : 0));
     const qLeaf = qTwig + Math.floor(count * (withBranch ? 0.065 : 0));
     const qBud = qLeaf + Math.floor(count * (withBranch ? 0.060 : 0));
     const qOuter = qBud + Math.floor(count * (withBranch ? 0.430 : 0.50));
     const qInner = qOuter + Math.floor(count * (withBranch ? 0.230 : 0.29));
 
-    // Closed obovate notched crabapple petal curve for s in [-1, 1] and radial fill rho in [0, 1]
     function evalClosedPetal(s, rho, scaleR, widthRatio, notchDepth, pSeed) {
-      const alpha = s * Math.PI * 0.5; // -pi/2 .. +pi/2 (base -> apex -> base)
+      const alpha = s * Math.PI * 0.5;
       const cosA = Math.cos(alpha);
       const sinA = Math.sin(alpha);
-      // Obovate profile: slender base claw, wide rounded upper belly, seamless closed tip at s=0!
       const lenEnv = Math.pow(Math.max(0, cosA), 0.46);
       const widEnv = sinA * Math.pow(Math.max(0, cosA), 0.34);
       const notch = 1 - notchDepth * Math.exp(-s * s * 38);
@@ -152,9 +148,7 @@
       let lx = 0, ly = 0, lz = 0, col = 0;
 
       if (i < qTwig) {
-        // 1. Poetic S-Curved Branch & Bud Stem
-        const k = i;
-        if (k % 5 === 0) {
+        if (i % 5 === 0) {
           const s = Math.random();
           lx = R * (0.44 + 0.50 * s) + (Math.random() - 0.5) * R * 0.014;
           ly = R * (-0.28 - 0.38 * Math.sin(s * 1.32)) + (Math.random() - 0.5) * R * 0.014;
@@ -173,10 +167,9 @@
           col = 4;
         }
       } else if (i < qLeaf) {
-        // 2. Two Closed-Contour Serrated Young Leaves
         const k = i - qTwig;
         const leafIdx = k & 1;
-        const s = (Math.random() * 2 - 1); // -1..1 around closed acute leaf blade
+        const s = (Math.random() * 2 - 1);
         const alpha = s * Math.PI * 0.5;
         const cosA = Math.max(0, Math.cos(alpha));
         const rho = Math.random() < 0.36 ? (0.95 + Math.random() * 0.05) : (Math.random() < 0.22 ? Math.random() * 0.06 : Math.sqrt(Math.random()));
@@ -195,7 +188,6 @@
         lz = -0.30 * R + rL[2];
         col = 4;
       } else if (i < qBud) {
-        // 3. Plump Pointed Unopened Crimson-Rouge Crabapple Bud (含苞花蕾)
         const budCx = R * 0.96, budCy = R * -0.66, budCz = R * -0.23;
         const br = R * 0.24;
         const u = Math.random();
@@ -210,36 +202,30 @@
         lz = budCz + tilted[2];
         col = u > 0.18 ? 2 : 4;
       } else if (i < qOuter) {
-        // 4. 5 Seamless Closed Obovate Outer Crabapple Petals (外轮五瓣，圆润微凹闭合瓣尖 + 胭脂晕染)
         const k = i - qBud;
         const pIdx = k % 5;
-        const pStep = Math.floor(k / 5); // decoupled from %5 so all 5 petals are 100% balanced!
+        const pStep = Math.floor(k / 5);
         const rotAng = (pIdx / 5) * Math.PI * 2;
         const bucket = pStep % 20;
 
         let s, rho;
         if (bucket < 6) {
-          // 30%: Crisp, seamlessly closed notched petal rim!
           s = (Math.random() * 2 - 1);
           rho = 0.965 + Math.random() * 0.035;
         } else if (bucket < 11) {
-          // 25%: Rich outer-blush sub-rim halo (西府海棠瓣尖胭脂晕染)
           s = (Math.random() * 2 - 1) * 0.92;
           rho = 0.70 + Math.random() * 0.27;
         } else if (bucket < 15) {
-          // 20%: 7 delicate curved botanical petal veins
           const vIdx = ((pStep * 7) % 7) - 3;
           rho = 0.08 + 0.86 * Math.pow(Math.random(), 0.78);
           s = (vIdx / 3.6) * (0.35 + 0.55 * rho) + (Math.random() - 0.5) * 0.035;
         } else {
-          // 25%: Velvety volumetric petal blade fill
           s = (Math.random() * 2 - 1);
           rho = Math.pow(Math.random(), 0.58) * 0.96;
         }
 
         const pt = evalClosedPetal(s, rho, R, 0.60, 0.072, pIdx * 1.7);
         const px = pt[0], py = pt[1], reach = pt[2];
-        // Graceful 3D concave cup + gentle recurve near petal margin + imbricate pinwheel overlap
         const bowlZ = Math.pow(reach, 1.28) * R * 0.34 - Math.pow(Math.max(0, reach - 0.78), 2) * R * 0.75 + (1 - s * s) * rho * R * 0.07;
         const pinwheel = 0.16;
         const rxP = px * Math.cos(pinwheel) - bowlZ * Math.sin(pinwheel);
@@ -249,11 +235,9 @@
         ly = rxP * Math.sin(rotAng) + py * Math.cos(rotAng);
         lz = rzP;
 
-        // Smooth organic blush shading: snow-ivory base & veins -> soft blush -> crabapple rouge outer tips!
         const blush = reach * (0.78 + 0.22 * Math.abs(s)) + (Math.random() - 0.5) * 0.08;
         col = blush > 0.68 ? 2 : (blush > 0.36 ? 1 : 0);
       } else if (i < qInner) {
-        // 5. 5 Seamless Closed Semi-Double Inner Petals (内轮半重瓣，立体抱合)
         const k = i - qOuter;
         const pIdx = k % 5;
         const pStep = Math.floor(k / 5);
@@ -287,10 +271,8 @@
         const blush = reach * (0.76 + 0.24 * Math.abs(s)) + (Math.random() - 0.5) * 0.08;
         col = blush > 0.64 ? 2 : (blush > 0.30 ? 1 : 0);
       } else {
-        // 6. Warm Nectar Receptacle + 48 Gently Curved Filaments & Golden-Amber Pollen Anthers!
         const k = i - qInner;
         if (k % 8 === 0) {
-          // Soft glowing receptacle center (eliminates any hollow gap at r=0!)
           const rC = R * 0.085 * Math.sqrt(Math.random());
           const aC = Math.random() * Math.PI * 2;
           lx = Math.cos(aC) * rC;
@@ -327,80 +309,106 @@
     return { pos, tone };
   }
 
-  // ── 3. Deep 3D Perspective Z-Camera Vortex Tunnel (#about -> #work -> #bridge) ──
-  function build3DTunnel(count, width, height) {
+  // ── 3. Shared 1000px 3D Corridor Star & Petal Universe (Synced 1:1 with .world camZ!) ──
+  function buildCorridorWorldStars(count, width, height) {
     const pos = new Float32Array(count * 3);
     const tone = new Float32Array(count);
-    const maxR = Math.hypot(width, height) * 0.72;
-    const minR = Math.min(width, height) * 0.07;
+    const spanX = width * 0.94;
+    const spanY = height * 0.94;
 
     for (let i = 0; i < count; i++) {
-      const arm = (i % 8) * ((Math.PI * 2) / 8);
-      const zNorm = ((i * 79) % 2000) / 2000;
-      const theta = arm + zNorm * Math.PI * 3.4 + (Math.random() - 0.5) * 0.52;
-      const rad = minR + (maxR - minR) * Math.pow(Math.random(), 0.66);
-
-      pos[i * 3 + 0] = Math.cos(theta) * rad;
-      pos[i * 3 + 1] = Math.sin(theta) * rad * 0.78;
-      pos[i * 3 + 2] = zNorm * 2600;
+      // Wide 3D volume [-0.94W..+0.94W, -0.94H..+0.94H, -1500..+600] matching reference particles.js!
+      pos[i * 3 + 0] = (Math.random() * 2 - 1) * spanX;
+      pos[i * 3 + 1] = (Math.random() * 2 - 1) * spanY;
+      pos[i * 3 + 2] = -1500 + Math.random() * 2100;
 
       const r = Math.random();
-      tone[i] = r < 0.24 ? 2 : (r < 0.50 ? 1 : (r < 0.56 ? 3 : 0));
+      tone[i] = r < 0.22 ? 2 : (r < 0.48 ? 1 : (r < 0.53 ? 3 : 0));
     }
     return { pos, tone };
   }
 
-  // ── 4. Zero-Inner-Trig Precomputed 3D Mathematical Möbius Strip (三维莫比乌斯环, 48,000 pts!) ──
-  function buildMobiusParams(count) {
-    const cosU = new Float32Array(count);
-    const sinU = new Float32Array(count);
-    const cosH = new Float32Array(count);
-    const sinH = new Float32Array(count);
-    const vArr = new Float32Array(count);
-    const jitArr = new Float32Array(count);
-    const ribFlag = new Uint8Array(count);
+  // ── 4. Iconic 3D ∞ Infinity Twisted Möbius Ribbon (三维 ∞ 莫比乌斯环 — Frenet-Frame 4π Twist!) ──
+  // Ordered monotonically along u in [0, 4π) so advancing flowStep glides all 48,000 particles seamlessly along the ∞ twist!
+  function buildInfinityMobius(count, width, height) {
+    const pos = new Float32Array(count * 3);
     const tone = new Float32Array(count);
+    const dim = new Float32Array(count);
 
-    const RIBS = 72;
+    const Ax = Math.min(width * 0.42, 600);
+    const Ay = Math.min(height * 0.58, 520);
+    const Az = Math.min(170, Math.max(95, width * 0.115));
+    const halfW = Math.min(70, Math.max(40, Math.min(width, height) * 0.076));
+    const eps = 0.002;
+
+    function spine(u) {
+      const su = Math.sin(u), cu = Math.cos(u);
+      const d = 1 + 0.62 * su * su;
+      return [(Ax * cu) / d, (Ay * su * cu) / d, Az * su];
+    }
+    function norm3(x, y, z) {
+      const L = Math.hypot(x, y, z) || 1;
+      return [x / L, y / L, z / L];
+    }
+    function cross3(a, b) {
+      return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    }
+
+    const RIBS = 84;
     for (let i = 0; i < count; i++) {
+      // Monotonic base parameter u0 around [0, 4π) so index-shift produces silky continuous 4π flow!
+      const uBase = (i / count) * Math.PI * 4;
       const m = i % 20;
-      let u, v;
-      if (m < 6) {
-        // 30%: Crisp glowing continuous 4π Möbius single-boundary rail!
-        u = Math.random() * Math.PI * 4;
+      let u = uBase;
+      let v;
+
+      if (m < 7) {
+        // 35%: Razor-sharp glowing continuous 4π Möbius boundary rail!
         v = 0.982 + (Math.random() - 0.5) * 0.036;
-      } else if (m < 9) {
-        // 15%: Fine architectural cross-twist rulings revealing the 180° surface flip!
-        const ribIdx = i % RIBS;
-        u = (ribIdx / RIBS) * Math.PI * 2 + (Math.random() - 0.5) * 0.014;
+      } else if (m < 11) {
+        // 20%: Architectural cross-twist rulings snapping cleanly to 84 ribs around the loop!
+        const ribIdx = Math.round((uBase / (Math.PI * 4)) * (RIBS * 2));
+        u = (ribIdx / (RIBS * 2)) * Math.PI * 4 + (Math.random() - 0.5) * 0.008;
         v = Math.random() * 2 - 1;
-        ribFlag[i] = 1;
       } else {
-        // 55%: Velvety Milky-Way silk surface + 9 flowing longitudinal streams around the 4π twist!
-        u = Math.random() * Math.PI * 4;
-        if (m < 14) {
-          const lane = ((i % 9) - 4) / 4.5;
-          v = lane + (Math.random() - 0.5) * 0.09;
-        } else {
-          // Edge-enriched organic silk shimmer
-          const sign = Math.random() < 0.5 ? -1 : 1;
-          v = sign * Math.pow(Math.random(), 0.72);
-        }
+        // 45%: Velvety Milky-Way silk surface across the twisted ribbon!
+        u = uBase + (Math.random() - 0.5) * 0.04;
+        const sign = (i & 1) ? 1 : -1;
+        v = sign * Math.pow(Math.random(), 0.72);
       }
 
-      cosU[i] = Math.cos(u);
-      sinU[i] = Math.sin(u);
-      cosH[i] = Math.cos(u * 0.5);
-      sinH[i] = Math.sin(u * 0.5);
-      vArr[i] = v;
-      jitArr[i] = (Math.random() - 0.5) * 1.8;
+      const c0 = spine(u);
+      const c1 = spine(u + eps);
+      const T = norm3(c1[0] - c0[0], c1[1] - c0[1], c1[2] - c0[2]);
+      let N = cross3(T, [0, 0, 1]);
+      if (Math.hypot(N[0], N[1], N[2]) < 0.05) N = [0, 1, 0];
+      else N = norm3(N[0], N[1], N[2]);
+      const B = norm3(...cross3(T, N));
 
-      const phase = 0.5 + 0.5 * sinH[i];
-      if (m === 0 && i % 50 === 0) tone[i] = 3;
+      // 3 half-twists (3 * u/2): after one 2π lap around ∞, v flips to -v (authentic one-sided 4π Möbius surface!)
+      const tw = u * 1.5;
+      const ct = Math.cos(tw), st = Math.sin(tw);
+      const off = halfW * v;
+      const px = c0[0] + off * (ct * N[0] + st * B[0]);
+      const py = c0[1] + off * (ct * N[1] + st * B[1]);
+      const pz = c0[2] + off * (ct * N[2] + st * B[2]);
+
+      const base3D = rot3D(px, py, pz, 0.26, -0.16, -0.10);
+      pos[i * 3 + 0] = base3D[0];
+      pos[i * 3 + 1] = base3D[1];
+      pos[i * 3 + 2] = base3D[2];
+
+      // Subtle center readability pocket so centered Chinese manifesto text gleams effortlessly over the ∞ crossing!
+      const cDist = Math.hypot(base3D[0] / Math.max(140, Ax * 0.36), base3D[1] / Math.max(90, Ay * 0.22));
+      dim[i] = cDist < 1 ? (0.42 + 0.58 * Math.pow(cDist, 1.5)) : 1.0;
+
+      const phase = 0.5 + 0.5 * Math.sin(tw);
+      if (m === 0 && i % 40 === 0) tone[i] = 3;
       else if (Math.abs(v) > 0.92) tone[i] = phase > 0.55 ? 1 : 0;
-      else tone[i] = phase > 0.66 ? 2 : (phase > 0.32 ? 1 : 0);
+      else tone[i] = phase > 0.62 ? 2 : (phase > 0.28 ? 1 : 0);
     }
-    return { cosU, sinU, cosH, sinH, vArr, jitArr, ribFlag, tone };
+
+    return { pos, tone, dim, spanZ: Az + halfW };
   }
 
   // ── 5. GPU WebGL Context & Crisp 5-Tone Botanical Shader ──
@@ -411,7 +419,6 @@
   const velX = new Float32Array(COUNT);
   const velY = new Float32Array(COUNT);
 
-  // 3D Deep-Space Ambient Stars & Pollen
   const ambX = new Float32Array(AMBIENT);
   const ambY = new Float32Array(AMBIENT);
   const ambZ = new Float32Array(AMBIENT);
@@ -422,7 +429,7 @@
   const sizeArr = new Float32Array(TOTAL);
   const brightArr = new Float32Array(TOTAL);
 
-  let sHero, sCrabMain, sTunnel, sMobius, sCrabContact;
+  let sHero, sCrabMain, sStars, sMobius, sCrabContact;
 
   function rebuildTargets() {
     W = window.innerWidth;
@@ -432,13 +439,13 @@
     canvas.height = Math.round(H * dpr);
     if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
 
-    const heroFlowerR = Math.min(W, H) * (W < 760 ? 0.31 : 0.28);
-    const contactFlowerR = Math.min(128, Math.max(86, Math.min(W, H) * 0.13));
+    const heroFlowerR = Math.min(W, H) * (W < 760 ? 0.31 : 0.29);
+    const contactFlowerR = Math.min(126, Math.max(84, Math.min(W, H) * 0.128));
 
     sHero = sampleWordmarkPoints(COUNT, W, H);
     sCrabMain = buildCrabappleSculpture(COUNT, heroFlowerR, true);
-    sTunnel = build3DTunnel(COUNT, W, H);
-    sMobius = buildMobiusParams(COUNT);
+    sStars = buildCorridorWorldStars(COUNT, W, H);
+    sMobius = buildInfinityMobius(COUNT, W, H);
     sCrabContact = buildCrabappleSculpture(COUNT, contactFlowerR, false);
   }
 
@@ -451,12 +458,12 @@
     const r = Math.random();
     if (isAmb) {
       const a = i - COUNT;
-      sizeArr[i] = 1.4 + Math.random() * 2.6;
-      brightArr[i] = 0.42 + Math.random() * 0.48;
+      sizeArr[i] = 1.4 + Math.random() * 2.5;
+      brightArr[i] = 0.40 + Math.random() * 0.48;
       curTone[i] = r < 0.36 ? 1 : (r < 0.52 ? 2 : (r < 0.58 ? 3 : 0));
-      ambX[a] = (Math.random() - 0.5) * 2.2;
-      ambY[a] = (Math.random() - 0.5) * 2.2;
-      ambZ[a] = Math.random() * 1800;
+      ambX[a] = (Math.random() * 2 - 1);
+      ambY[a] = (Math.random() * 2 - 1);
+      ambZ[a] = Math.random() * 2100;
     } else if (r < 0.74) {
       sizeArr[i] = 1.85 + Math.random() * 1.05;
       brightArr[i] = 0.74 + Math.random() * 0.24;
@@ -469,8 +476,8 @@
     }
 
     if (!isAmb && !reduced) {
-      dispX[i] = (Math.random() - 0.5) * W * 0.50;
-      dispY[i] = (Math.random() - 0.5) * H * 0.42;
+      dispX[i] = (Math.random() - 0.5) * W * 0.52;
+      dispY[i] = (Math.random() - 0.5) * H * 0.44;
     }
   }
 
@@ -548,11 +555,11 @@
       varying float vTone;
 
       vec3 palette(float t) {
-        vec3 c0 = vec3(0.976, 0.982, 1.000); // 0: Starlight Ivory
-        vec3 c1 = vec3(1.000, 0.878, 0.928); // 1: Porcelain Blush
-        vec3 c2 = vec3(1.000, 0.425, 0.645); // 2: Crabapple Rouge-Pink (海棠胭脂红)
-        vec3 c3 = vec3(1.000, 0.855, 0.440); // 3: Warm Golden Pollen (金黄花蕊)
-        vec3 c4 = vec3(0.695, 0.915, 0.840); // 4: Misty Celadon Leaf & Branch
+        vec3 c0 = vec3(0.955, 0.968, 1.000); // 0: Starlight Ivory
+        vec3 c1 = vec3(1.000, 0.780, 0.880); // 1: Porcelain Blush
+        vec3 c2 = vec3(1.000, 0.285, 0.565); // 2: Rich Crabapple Rouge-Pink (海棠胭脂红)
+        vec3 c3 = vec3(1.000, 0.790, 0.220); // 3: Warm Golden Pollen (金黄花蕊)
+        vec3 c4 = vec3(0.520, 0.890, 0.770); // 4: Misty Celadon Leaf & Branch
 
         if (t < 1.0) return mix(c0, c1, clamp(t, 0.0, 1.0));
         if (t < 2.0) return mix(c1, c2, clamp(t - 1.0, 0.0, 1.0));
@@ -565,10 +572,11 @@
         float dist = length(d);
         if (dist > 0.5) discard;
 
-        float core = smoothstep(0.5, 0.12, dist);
-        float hot = smoothstep(0.22, 0.0, dist) * 0.24;
+        // Silky radial glow falloff tailored for 92k additive starlight accumulation
+        float core = smoothstep(0.5, 0.08, dist);
+        core = core * core;
 
-        vec3 darkCol = min(vec3(1.0), palette(vTone) + vec3(hot));
+        vec3 darkCol = palette(vTone);
         vec3 paperCol = mix(vec3(0.165, 0.188, 0.847), vec3(0.85, 0.34, 0.55), clamp(vTone * 0.35, 0.0, 1.0));
         vec3 col = mix(darkCol, paperCol, uPaper);
 
@@ -610,21 +618,23 @@
   let paperBlend = 0;
   let heroCrabBlend = 0;
 
+  function smoothstep(t) {
+    const c = t < 0 ? 0 : (t > 1 ? 1 : t);
+    return c * c * (3 - 2 * c);
+  }
+
   function computeStageWeights(time) {
-    const y = window.__BOKI_SMOOTH_Y__ ?? window.scrollY;
+    const st = window.__BOKI_STAGE__;
+    const y = st ? st.smoothY : (window.__BOKI_SMOOTH_Y__ ?? window.scrollY);
     const vh = H || 900;
 
     const aboutEl = document.getElementById('about');
     const workEl = document.getElementById('work');
-    const bridgeEl = document.getElementById('bridge');
     const contactEl = document.getElementById('contact');
 
     const aboutTop = aboutEl ? aboutEl.offsetTop : vh;
     const workTop = workEl ? workEl.offsetTop : vh * 2.4;
-    const bridgeTop = bridgeEl ? bridgeEl.offsetTop : vh * 8.2;
-    const contactTop = contactEl ? contactEl.offsetTop : vh * 11.6;
-
-    const smooth = t => t * t * (3 - 2 * t);
+    const contactTop = contactEl ? contactEl.offsetTop : vh * 10.5;
 
     let heroAutoGoal = 0;
     if (!reduced && y < vh * 0.25) {
@@ -632,52 +642,62 @@
         heroAutoGoal = heroFlowerManual === 1 ? 1 : 0;
       } else {
         heroFlowerManual = 0;
-        const cyc = time % 15.1;
+        const cyc = time % 15.2;
         if (cyc < 6.2) heroAutoGoal = 0;
-        else if (cyc < 7.8) heroAutoGoal = smooth((cyc - 6.2) / 1.6);
-        else if (cyc < 13.5) heroAutoGoal = 1;
-        else heroAutoGoal = 1 - smooth((cyc - 13.5) / 1.6);
+        else if (cyc < 7.8) heroAutoGoal = smoothstep((cyc - 6.2) / 1.6);
+        else if (cyc < 13.6) heroAutoGoal = 1;
+        else heroAutoGoal = 1 - smoothstep((cyc - 13.6) / 1.6);
       }
     }
 
-    let wHero = 0, wAbout = 0, wTunnel = 0, wMobius = 0, wContact = 0;
+    // Section morph timeline synced directly with STAGE.mobius & STAGE.conv!
+    let wHero = 0, wAbout = 0, wStars = 0, wMobius = 0, wContact = 0;
+    const mobGoal = st ? st.mobius : 0;
+    const bloomGoal = y > contactTop - vh * 0.85
+      ? smoothstep((y - (contactTop - vh * 0.85)) / Math.max(1, vh * 0.70))
+      : 0;
 
-    if (y < aboutTop * 0.88) {
-      const s = smooth(Math.max(0, Math.min(1, y / Math.max(1, aboutTop * 0.88))));
+    if (bloomGoal > 0.001) {
+      wContact = bloomGoal;
+      wStars = (1 - bloomGoal) * (1 - mobGoal);
+      wMobius = (1 - bloomGoal) * mobGoal;
+    } else if (mobGoal > 0.001) {
+      wMobius = mobGoal;
+      wStars = 1 - mobGoal;
+    } else if (y < aboutTop * 0.88) {
+      const s = smoothstep(y / Math.max(1, aboutTop * 0.88));
       wHero = 1 - s;
       wAbout = s;
-    } else if (y < workTop - vh * 0.15) {
-      const s = smooth(Math.max(0, Math.min(1, (y - aboutTop * 0.88) / Math.max(1, (workTop - vh * 0.15) - aboutTop * 0.88))));
+    } else if (y < workTop - vh * 0.12) {
+      const s = smoothstep((y - aboutTop * 0.88) / Math.max(1, (workTop - vh * 0.12) - aboutTop * 0.88));
       wAbout = 1 - s;
-      wTunnel = s;
-    } else if (y < bridgeTop - vh * 0.55) {
-      wTunnel = 1;
-    } else if (y < bridgeTop + vh * 0.22) {
-      const s = smooth(Math.max(0, Math.min(1, (y - (bridgeTop - vh * 0.55)) / Math.max(1, vh * 0.77))));
-      wTunnel = 1 - s;
-      wMobius = s;
-    } else if (y < contactTop - vh * 0.88) {
-      wMobius = 1;
+      wStars = s;
     } else {
-      const s = smooth(Math.max(0, Math.min(1, (y - (contactTop - vh * 0.88)) / Math.max(1, vh * 0.72))));
-      wMobius = 1 - s;
-      wContact = s;
+      wStars = 1;
     }
 
-    return { wHero, wAbout, wTunnel, wMobius, wContact, heroAutoGoal, y };
+    return { wHero, wAbout, wStars, wMobius, wContact, heroAutoGoal, y };
   }
 
   let lastTime = performance.now();
   function frame(now) {
+    // Pause heavy rendering while detail drawer covers 100% of viewport
+    if (document.body.classList.contains('detail-open')) {
+      lastTime = now;
+      requestAnimationFrame(frame);
+      return;
+    }
+
     const dt = Math.min(0.04, (now - lastTime) / 1000);
     lastTime = now;
     const time = now * 0.001;
+    const st = window.__BOKI_STAGE__;
 
-    const { wHero, wAbout, wTunnel, wMobius, wContact, heroAutoGoal, y } = computeStageWeights(time);
+    const { wHero, wAbout, wStars, wMobius, wContact, heroAutoGoal, y } = computeStageWeights(time);
     heroCrabBlend += (heroAutoGoal - heroCrabBlend) * Math.min(1, dt * 4.2);
 
     const onPaper = document.body.classList.contains('theme-paper') ? 1 : 0;
-    paperBlend += (onPaper - paperBlend) * Math.min(1, dt * 6);
+    paperBlend += (onPaper - paperBlend) * Math.min(1, dt * 6.5);
 
     if (ripple.strength > 0.01) {
       ripple.r += 600 * dt;
@@ -688,7 +708,7 @@
 
     const midX = W * 0.5;
     const midY = H * 0.5;
-    const aboutCx = W < 820 ? W * 0.5 : W * 0.73;
+    const aboutCx = W < 820 ? W * 0.5 : W * 0.74;
     const aboutCy = H * 0.50;
 
     let contactCx = W < 760 ? W * 0.34 : Math.min(68, Math.max(24, W * 0.045)) + 104;
@@ -700,64 +720,64 @@
       contactCy = r.top + r.height * 0.5;
     }
 
-    const mTiltY = mouse.active ? ((mouse.x - midX) / Math.max(1, W)) * 0.32 : 0;
-    const mTiltX = mouse.active ? ((mouse.y - midY) / Math.max(1, H)) * -0.24 : 0;
-    const yaw = Math.sin(time * 0.48) * 0.28 + mTiltY;
-    const pitch = Math.cos(time * 0.36) * 0.12 + mTiltX;
+    const lookX = st ? st.lookX : (mouse.active ? (mouse.x / Math.max(1, W) - 0.5) : 0);
+    const lookY = st ? st.lookY : (mouse.active ? (mouse.y / Math.max(1, H) - 0.5) : 0);
+
+    // 1:1 Camera Rotation Matrix matching worldEl.style.transform = rotateY(lookX*7deg) rotateX(-lookY*4deg)!
+    const deg = Math.PI / 180;
+    const worldMat = makeMat3(-lookY * 4 * deg, lookX * 7 * deg, 0);
+    const wm00 = worldMat[0], wm01 = worldMat[1], wm02 = worldMat[2];
+    const wm10 = worldMat[3], wm11 = worldMat[4], wm12 = worldMat[5];
+    const wm20 = worldMat[6], wm21 = worldMat[7], wm22 = worldMat[8];
+
+    // 1:1 Camera Z Flight matching particles.js: uFly = camZ * 0.9 + time * 18 + warp^2 * 5200!
+    const warp = st ? st.warp : 0;
+    const conv = st ? st.conv : 0;
+    const camFly = (st ? st.camZ * 0.90 : y * 1.1) + time * 18 + warp * warp * 4200;
+
+    // 3D Crabapple Blossom rotation + scroll spin
+    const yaw = Math.sin(time * 0.46) * 0.26 + lookX * 0.65;
+    const pitch = Math.cos(time * 0.34) * 0.12 - lookY * 0.48;
     const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
     const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
 
-    // Precompute 3x3 rotation matrix + trig angle-sum scalars for 3D Möbius Strip ONCE per frame!
+    // 3D ∞ Infinity Möbius Gentle Precession + Mouse 3D Parallax + Continuous 4π Flow Index!
     const mobMat = makeMat3(
-      0.62 + Math.sin(time * 0.30) * 0.10 + mTiltX * 0.85,
-      Math.cos(time * 0.24) * 0.22 + mTiltY * 0.95,
-      -0.22 + Math.sin(time * 0.18) * 0.06
+      Math.sin(time * 0.32) * 0.11 - lookY * 0.45,
+      Math.cos(time * 0.25) * 0.18 + lookX * 0.58,
+      Math.sin(time * 0.20) * 0.05
     );
-    const m00 = mobMat[0], m01 = mobMat[1], m02 = mobMat[2];
-    const m10 = mobMat[3], m11 = mobMat[4], m12 = mobMat[5];
-    const m20 = mobMat[6], m21 = mobMat[7], m22 = mobMat[8];
+    const mm00 = mobMat[0], mm01 = mobMat[1], mm02 = mobMat[2];
+    const mm10 = mobMat[3], mm11 = mobMat[4], mm12 = mobMat[5];
+    const mm20 = mobMat[6], mm21 = mobMat[7], mm22 = mobMat[8];
+    const mobFlowStep = reduced ? 0 : Math.floor(time * 1650) % COUNT;
+    const invMobSpan = 1 / Math.max(1, sMobius.spanZ * 2.2);
 
-    const rxRing = Math.min(W * 0.39, 515);
-    const ryRing = Math.min(H * 0.34, 288);
-    const mobHalfW = Math.min(84, Math.max(48, Math.min(W, H) * 0.09));
-    const mobHalfZ = mobHalfW * 1.50;
-    const invMobSpan = 1 / (mobHalfZ * 2.8);
+    // Singularity Spiral Collapse scalars at end of #bridge (conv: 0 -> 1)
+    const convSwirl = conv * 2.4;
+    const cosCv = Math.cos(convSwirl), sinCv = Math.sin(convSwirl);
+    const convKeep = 1 - conv;
 
-    const phiStream = time * 0.32;
-    const cPhiS = Math.cos(phiStream), sPhiS = Math.sin(phiStream);
-    const cHalfS = Math.cos(phiStream * 0.5), sHalfS = Math.sin(phiStream * 0.5);
-
-    const phiRib = time * 0.07;
-    const cPhiR = Math.cos(phiRib), sPhiR = Math.sin(phiRib);
-    const cHalfR = Math.cos(phiRib * 0.5), sHalfR = Math.sin(phiRib * 0.5);
-
-    // Precompute frame-level micro-breeze & twinkle scalars (zero trig inside 54k loop!)
     const sinBreeze = Math.sin(time * 1.4), cosBreeze = Math.cos(time * 1.4);
     const sinTwk = Math.sin(time * 2.2), cosTwk = Math.cos(time * 2.2);
-
-    // True 3D Z-Travel Camera for Work Corridor Hyperspace Tunnel
-    const camZ = y * 1.95 + time * 64;
-    const camPanX = mouse.active ? (mouse.x - midX) * -0.15 : 0;
-    const camPanY = mouse.active ? (mouse.y - midY) * -0.15 : 0;
 
     const morphTransition = Math.max(
       4 * heroCrabBlend * (1 - heroCrabBlend) * wHero,
       4 * wHero * wAbout
     );
-    const swirlTheta = morphTransition * 0.55;
+    const swirlTheta = morphTransition * 0.52;
     const cosSw = Math.cos(swirlTheta), sinSw = Math.sin(swirlTheta);
 
-    const mouseRad = 148;
+    const mouseRad = 156;
     const mouseRad2 = mouseRad * mouseRad;
-    const stageVis = 1 - paperBlend * 0.85;
-    const fov = 760;
+    // Fade cleanly to 0 on #index paper section just like reference!
+    const stageVis = 1 - paperBlend * 0.94;
     const toneLerp = Math.min(1, dt * 8.0);
 
     const hPos = sHero.pos, hTone = sHero.tone;
     const cPos = sCrabMain.pos, cTone = sCrabMain.tone;
-    const tPos = sTunnel.pos, tTone = sTunnel.tone;
-    const mCosU = sMobius.cosU, mSinU = sMobius.sinU, mCosH = sMobius.cosH, mSinH = sMobius.sinH;
-    const mV = sMobius.vArr, mJit = sMobius.jitterArr, mRib = sMobius.ribFlag, mTone = sMobius.tone;
+    const stPos = sStars.pos, stTone = sStars.tone;
+    const mPos = sMobius.pos, mTone = sMobius.tone, mDim = sMobius.dim;
     const kPos = sCrabContact.pos, kTone = sCrabContact.tone;
 
     const wWord = wHero * (1 - heroCrabBlend);
@@ -768,110 +788,111 @@
       const i3 = i * 3;
       let gx = 0, gy = 0, goalTone = 0, depthScale = 1.0, alphaMul = 1.0;
 
-      // 1. Tack-Sharp Monumental "Boki" Wordmark
+      // 1. Hero "Boki" Wordmark (calibrated for 80k additive luminous glow)
       if (wWord > 0.001) {
-        const wx = hPos[i3] + mTiltY * hPos[i3 + 2] * 0.85;
-        const wy = hPos[i3 + 1] + mTiltX * hPos[i3 + 2] * 0.85;
+        const wx = hPos[i3] + lookX * hPos[i3 + 2] * 0.9;
+        const wy = hPos[i3 + 1] - lookY * hPos[i3 + 2] * 0.9;
         gx += (midX + wx) * wWord;
         gy += (midY + wy) * wWord;
         goalTone += hTone[i] * wWord;
+        alphaMul = alphaMul * (1 - wWord) + 0.42 * wWord;
       }
 
-      // 2. Tack-Sharp 3D Blooming Crabapple Branch
+      // 2. 3D Blooming Crabapple Branch (Hero bloom OR About right-stage)
       if (wCrabTotal > 0.001) {
         const lx = cPos[i3], ly = cPos[i3 + 1], lz = cPos[i3 + 2];
         const x1 = lx * cosY + lz * sinY;
         const z1 = -lx * sinY + lz * cosY;
         const y2 = ly * cosP - z1 * sinP;
         const z2 = ly * sinP + z1 * cosP;
-        const persp = fov / (fov - z2 > 220 ? fov - z2 : 220);
+        const persp = FOV / (FOV - z2 > 240 ? FOV - z2 : 240);
 
         const cxBlend = (midX * wCrabHero + aboutCx * wAbout) / wCrabTotal;
         const cyBlend = ((midY - H * 0.02) * wCrabHero + aboutCy * wAbout) / wCrabTotal;
-        const scale = (wCrabHero * 1.05 + wAbout * 0.96) / wCrabTotal;
+        const scale = (wCrabHero * 1.05 + wAbout * 0.98) / wCrabTotal;
 
         gx += (cxBlend + x1 * persp * scale) * wCrabTotal;
         gy += (cyBlend + y2 * persp * scale) * wCrabTotal;
         goalTone += cTone[i] * wCrabTotal;
-        depthScale = 0.84 + 0.30 * persp;
+        depthScale = 0.85 + 0.28 * persp;
+        alphaMul = alphaMul * (1 - wCrabTotal) + 0.34 * wCrabTotal;
       }
 
-      // 3. Immersive 3D Perspective Z-Camera Tunnel
-      if (wTunnel > 0.001) {
-        let relZ = (tPos[i3 + 2] + camZ) % 2600;
-        if (relZ < 0) relZ += 2600;
-        relZ -= 2120; // [-2120 .. +480] relative to camera!
-        const denom = fov - relZ;
-        const perspT = fov / (denom > 150 ? denom : 150);
-        const tx = midX + (tPos[i3] + camPanX) * perspT;
-        const ty = midY + (tPos[i3 + 1] + camPanY) * perspT;
+      // 3. 1:1 Camera-Synced 3D Corridor Starfield (Exact perspective: 1000px + camZ*0.9 + worldMat!)
+      if (wStars > 0.001) {
+        const sx0 = stPos[i3];
+        const sy0 = stPos[i3 + 1];
+        let sz0 = (stPos[i3 + 2] + 1500 + camFly) % 2100;
+        if (sz0 < 0) sz0 += 2100;
+        sz0 -= 1500; // [-1500 .. +600] matching particles.js!
 
-        gx += tx * wTunnel;
-        gy += ty * wTunnel;
-        goalTone += tTone[i] * wTunnel;
+        // Apply exact same .world camera rotation!
+        const rxW = wm00 * sx0 + wm01 * sy0 + wm02 * sz0;
+        const ryW = wm10 * sx0 + wm11 * sy0 + wm12 * sz0;
+        const rzW = wm20 * sx0 + wm21 * sy0 + wm22 * sz0;
 
-        const fogIn = relZ < -1350 ? (relZ + 2120) / 770 : 1;
-        const fogOut = relZ > 220 ? (480 - relZ) / 260 : 1;
-        const tAlpha = 0.76 * (fogIn > 0 ? fogIn : 0) * (fogOut > 0 ? fogOut : 0);
-        alphaMul = alphaMul * (1 - wTunnel) + tAlpha * wTunnel;
-        const tScale = perspT * 0.95;
-        depthScale = depthScale * (1 - wTunnel) + (tScale < 2.3 ? tScale : 2.3) * wTunnel;
+        const denom = FOV - rzW;
+        const perspS = FOV / (denom > 140 ? denom : 140);
+        gx += (midX + rxW * perspS) * wStars;
+        gy += (midY + ryW * perspS) * wStars;
+        goalTone += stTone[i] * wStars;
+
+        // Smooth near/far depth-fog matching smoothstep(-1500, -900, z) * smoothstep(600, 320, z)
+        const fogFar = rzW < -900 ? (rzW + 1500) / 600 : 1;
+        const fogNear = rzW > 320 ? (600 - rzW) / 280 : 1;
+        const sAlpha = 0.86 * (fogFar > 0 ? (fogFar < 1 ? fogFar : 1) : 0) * (fogNear > 0 ? (fogNear < 1 ? fogNear : 1) : 0);
+        alphaMul = alphaMul * (1 - wStars) + sAlpha * wStars;
+        const sScale = perspS * (1 + warp * 0.55);
+        depthScale = depthScale * (1 - wStars) + (sScale < 2.6 ? sScale : 2.6) * wStars;
       }
 
-      // 4. Sculpted 3D Mathematical Möbius Strip (莫比乌斯环 — Fast Zero-Trig 4π Flow!)
+      // 4. Iconic 3D ∞ Infinity Twisted Möbius Ribbon (Continuous 4π Flowing Stream!)
       if (wMobius > 0.001) {
-        const cu0 = mCosU[i], su0 = mSinU[i];
-        const ch0 = mCosH[i], sh0 = mSinH[i];
-        let cu, su, ch, sh;
-        if (mRib[i]) {
-          cu = cu0 * cPhiR - su0 * sPhiR;
-          su = su0 * cPhiR + cu0 * sPhiR;
-          ch = ch0 * cHalfR - sh0 * sHalfR;
-          sh = sh0 * cHalfR + ch0 * sHalfR;
-        } else {
-          cu = cu0 * cPhiS - su0 * sPhiS;
-          su = su0 * cPhiS + cu0 * sPhiS;
-          ch = ch0 * cHalfS - sh0 * sHalfS;
-          sh = sh0 * cHalfS + ch0 * sHalfS;
-        }
+        // Index shift makes all 80,000 particles glide endlessly along the 4π ∞ Möbius twist!
+        const mi = (i + mobFlowStep) % COUNT;
+        const m3 = mi * 3;
+        const lx = mPos[m3], ly = mPos[m3 + 1], lz = mPos[m3 + 2];
 
-        const vi = mV[i];
-        const jit = mJit[i];
-        const radialOff = mobHalfW * vi * ch;
-        const lx = (rxRing + radialOff) * cu + jit;
-        const ly = (ryRing + radialOff) * su + jit;
-        const lz = mobHalfZ * vi * sh;
+        const rxM = mm00 * lx + mm01 * ly + mm02 * lz;
+        const ryM = mm10 * lx + mm11 * ly + mm12 * lz;
+        const rzM = mm20 * lx + mm21 * ly + mm22 * lz;
 
-        const rx3 = m00 * lx + m01 * ly + m02 * lz;
-        const ry3 = m10 * lx + m11 * ly + m12 * lz;
-        const rz3 = m20 * lx + m21 * ly + m22 * lz;
+        const denomM = FOV - rzM;
+        const perspM = FOV / (denomM > 240 ? denomM : 240);
 
-        const denomM = fov - rz3;
-        const perspM = fov / (denomM > 220 ? denomM : 220);
+        gx += (midX + rxM * perspM) * wMobius;
+        gy += (midY + ryM * perspM) * wMobius;
+        goalTone += mTone[mi] * wMobius;
 
-        gx += (midX + rx3 * perspM) * wMobius;
-        gy += (midY + ry3 * perspM) * wMobius;
-        goalTone += mTone[i] * wMobius;
-
-        let normZ = (rz3 + mobHalfZ * 1.4) * invMobSpan;
+        let normZ = (rzM + sMobius.spanZ * 1.1) * invMobSpan;
         if (normZ < 0) normZ = 0; else if (normZ > 1) normZ = 1;
-        const zShade = 0.50 + 0.50 * normZ;
-        alphaMul = alphaMul * (1 - wMobius) + zShade * wMobius;
-        depthScale = depthScale * (1 - wMobius) + (0.78 + 0.36 * perspM) * wMobius;
+        const mAlpha = (0.20 + 0.24 * normZ) * mDim[mi];
+        alphaMul = alphaMul * (1 - wMobius) + mAlpha * wMobius;
+        depthScale = depthScale * (1 - wMobius) + (0.80 + 0.34 * perspM) * wMobius;
       }
 
-      // 5. Contact Close-Up 3D Blooming Crabapple Blossom
+      // 5. Contact Close-Up 3D Blooming Crabapple Blossom perched above zpf2234.com
       if (wContact > 0.001) {
         const lx = kPos[i3], ly = kPos[i3 + 1], lz = kPos[i3 + 2];
         const x1 = lx * cosY + lz * sinY;
         const z1 = -lx * sinY + lz * cosY;
         const y2 = ly * cosP - z1 * sinP;
         const z2 = ly * sinP + z1 * cosP;
-        const persp = fov / (fov - z2 > 240 ? fov - z2 : 240);
+        const perspK = FOV / (FOV - z2 > 260 ? FOV - z2 : 260);
 
-        gx += (contactCx + x1 * persp) * wContact;
-        gy += (contactCy + y2 * persp) * wContact;
+        gx += (contactCx + x1 * perspK) * wContact;
+        gy += (contactCy + y2 * perspK) * wContact;
         goalTone += kTone[i] * wContact;
+        const kAlpha = (i % 5 === 0) ? 0.34 : 0.05;
+        alphaMul = alphaMul * (1 - wContact) + kAlpha * wContact;
+      }
+
+      // Singularity Spiral Collapse at end of #bridge before #bridge-light floods the screen!
+      if (conv > 0.002 && wContact < 0.05) {
+        const dxC = (gx - midX) * convKeep;
+        const dyC = (gy - midY) * convKeep;
+        gx = midX + dxC * cosCv - dyC * sinCv;
+        gy = midY + dxC * sinCv + dyC * cosCv;
       }
 
       if (morphTransition > 0.02) {
@@ -901,20 +922,19 @@
           if (d2 < mouseRad2 && d2 > 0.01) {
             const d = Math.sqrt(d2);
             const fall = 1 - d / mouseRad;
-            const push = fall * fall * 7.8;
-            vx += (dx / d) * push + mouse.vx * fall * 0.16 - (dy / d) * fall * 0.90;
-            vy += (dy / d) * push + mouse.vy * fall * 0.16 + (dx / d) * fall * 0.90;
+            const push = fall * fall * 8.0;
+            vx += (dx / d) * push + mouse.vx * fall * 0.17 - (dy / d) * fall * 0.92;
+            vy += (dy / d) * push + mouse.vy * fall * 0.17 + (dx / d) * fall * 0.92;
           }
         }
 
         if (ripple.strength > 0.01) {
           const rdx = curX - ripple.x;
           const rdy = curY - ripple.y;
-          const d2R = rdx * rdx + rdy * rdy;
-          const rd = Math.sqrt(d2R);
+          const rd = Math.sqrt(rdx * rdx + rdy * rdy);
           const band = Math.abs(rd - ripple.r);
-          if (band < 56 && rd > 0.1) {
-            const wave = (1 - band / 56) * ripple.strength * 7.6;
+          if (band < 58 && rd > 0.1) {
+            const wave = (1 - band / 58) * ripple.strength * 7.8;
             vx += (rdx / rd) * wave;
             vy += (rdy / rd) * wave;
           }
@@ -936,33 +956,46 @@
       const o = i * 5;
       interleaved[o + 0] = gx + dispX[i];
       interleaved[o + 1] = gy + dispY[i];
-      interleaved[o + 2] = sizeArr[i] * dpr * depthScale * (wContact > 0.4 ? 0.90 : 1.0);
+      interleaved[o + 2] = sizeArr[i] * dpr * depthScale * (wContact > 0.4 ? 0.88 : 1.0);
       interleaved[o + 3] = aOut < 0.98 ? aOut : 0.98;
       interleaved[o + 4] = curTone[i];
     }
 
-    // 6,000 True 3D Deep-Space Ambient Stars & Floating Crabapple Pollen across the entire site!
-    const ambVis = 1 - paperBlend * 0.72;
-    const ambZTravel = y * 0.85 + time * 32;
+    // 6,000 True 1000px 3D Ambient Stars & Pollen synced with camera flight!
+    const ambVis = 1 - paperBlend * 0.92;
+    const ambFly = camFly * 0.65;
     for (let a = 0; a < AMBIENT; a++) {
       const i = COUNT + a;
-      let rz = (ambZ[a] + ambZTravel) % 1800;
-      if (rz < 0) rz += 1800;
-      rz -= 1420; // [-1420 .. +380] 3D depth!
+      let rz = (ambZ[a] + ambFly) % 2100;
+      if (rz < 0) rz += 2100;
+      rz -= 1500;
 
-      const denomA = fov - rz;
-      const perspA = fov / (denomA > 160 ? denomA : 160);
-      const sx = midX + (ambX[a] * W * 0.55 + camPanX * 0.5) * perspA;
-      const sy = midY + (ambY[a] * H * 0.55 + camPanY * 0.5) * perspA;
+      const sx0 = ambX[a] * W * 0.88;
+      const sy0 = ambY[a] * H * 0.88;
+      const rxA = wm00 * sx0 + wm01 * sy0 + wm02 * rz;
+      const ryA = wm10 * sx0 + wm11 * sy0 + wm12 * rz;
+      const rzA = wm20 * sx0 + wm21 * sy0 + wm22 * rz;
 
-      const fadeNear = rz > 180 ? (380 - rz) / 200 : 1;
-      const fadeFar = rz < -1050 ? (rz + 1420) / 370 : 1;
+      const denomA = FOV - rzA;
+      const perspA = FOV / (denomA > 150 ? denomA : 150);
+      let ax = midX + rxA * perspA;
+      let ay = midY + ryA * perspA;
+
+      if (conv > 0.002 && wContact < 0.05) {
+        const dxC = (ax - midX) * convKeep;
+        const dyC = (ay - midY) * convKeep;
+        ax = midX + dxC * cosCv - dyC * sinCv;
+        ay = midY + dxC * sinCv + dyC * cosCv;
+      }
+
+      const fadeNear = rzA > 320 ? (600 - rzA) / 280 : 1;
+      const fadeFar = rzA < -950 ? (rzA + 1500) / 550 : 1;
       const tw = 0.48 + 0.52 * Math.abs(sinTwk * cosSd[i] + cosTwk * sinSd[i]);
       const o = i * 5;
-      interleaved[o + 0] = sx;
-      interleaved[o + 1] = sy;
-      interleaved[o + 2] = sizeArr[i] * dpr * (perspA < 1.8 ? perspA : 1.8);
-      interleaved[o + 3] = ambVis * brightArr[i] * tw * 0.75 * (fadeNear > 0 ? fadeNear : 0) * (fadeFar > 0 ? fadeFar : 0);
+      interleaved[o + 0] = ax;
+      interleaved[o + 1] = ay;
+      interleaved[o + 2] = sizeArr[i] * dpr * (perspA < 1.9 ? perspA : 1.9);
+      interleaved[o + 3] = ambVis * brightArr[i] * tw * 0.72 * (fadeNear > 0 ? (fadeNear < 1 ? fadeNear : 1) : 0) * (fadeFar > 0 ? (fadeFar < 1 ? fadeFar : 1) : 0);
       interleaved[o + 4] = curTone[i];
     }
 
@@ -972,6 +1005,9 @@
     if (glProg) {
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
+      // Additive luminous starlight blend on #2A30D8 ultramarine (matching reference particles.js!), crisp alpha blend on #EEF0FA paper
+      if (paperBlend < 0.45) gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       gl.useProgram(glProg.prog);
       gl.uniform2f(glProg.uRes, W, H);
       gl.uniform1f(glProg.uPaper, paperBlend);
