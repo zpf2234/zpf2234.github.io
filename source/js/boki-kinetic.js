@@ -2,13 +2,67 @@
   'use strict';
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(pointer: fine) and (hover: hover)').matches;
   const body = document.body;
 
-  // ── 1. Preloader Curtain (00 -> 100 italic serif counter + upward clip wipe) ──
+  // ── 1. Lenis-Grade Smooth Inertia Scroll Engine (Zero External Dependencies) ──
+  let targetY = window.scrollY;
+  let smoothY = window.scrollY;
+  let velocityY = 0;
+  window.__BOKI_SMOOTH_Y__ = smoothY;
+
+  function maxScroll() {
+    return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  }
+
+  function isModalLocked() {
+    return body.classList.contains('detail-open') || !!document.querySelector('dialog[open]');
+  }
+
+  if (finePointer && !reduced) {
+    window.addEventListener('wheel', e => {
+      if (isModalLocked() || e.ctrlKey) return;
+      e.preventDefault();
+      const delta = e.deltaMode === 1 ? e.deltaY * 36 : (e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY);
+      targetY = Math.max(0, Math.min(maxScroll(), targetY + delta * 0.95));
+    }, { passive: false });
+
+    window.addEventListener('scroll', () => {
+      // Keep target synced if user drags scrollbar or presses PageDown/Home/End
+      if (Math.abs(window.scrollY - smoothY) > 4) {
+        targetY = window.scrollY;
+      }
+    }, { passive: true });
+  } else {
+    window.addEventListener('scroll', () => {
+      targetY = window.scrollY;
+      smoothY = window.scrollY;
+      window.__BOKI_SMOOTH_Y__ = smoothY;
+    }, { passive: true });
+  }
+
+  // Smooth anchor scrolling for internal # links
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', e => {
+      const hash = link.getAttribute('href');
+      if (!hash || hash === '#') return;
+      const dest = hash === '#top' ? document.body : document.querySelector(hash);
+      if (!dest) return;
+      e.preventDefault();
+      const top = hash === '#top' ? 0 : Math.max(0, dest.getBoundingClientRect().top + window.scrollY);
+      if (finePointer && !reduced) {
+        targetY = Math.min(maxScroll(), top);
+      } else {
+        window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
+      }
+    });
+  });
+
+  // ── 2. Preloader Curtain (00 -> 100 italic serif counter + upward clip-path wipe) ──
   const loader = document.getElementById('loader');
   const counterEl = document.getElementById('loader-counter');
   const barEl = document.getElementById('loader-bar-fill');
-  const INTRO_KEY = 'boki-ultra-intro-v1';
+  const INTRO_KEY = 'boki-ultra-intro-v2';
 
   function runIntro(force) {
     if (!loader) {
@@ -29,15 +83,15 @@
     loader.classList.remove('is-done', 'is-lifting');
     loader.removeAttribute('aria-hidden');
 
-    const duration = 740;
+    const duration = 760;
     const start = performance.now();
-    function tick(now) {
+    function step(now) {
       const t = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - t, 3);
-      if (counterEl) counterEl.textContent = String(Math.round(eased * 100)).padStart(2, '0');
+      if (counterEl) counterEl.textContent = String(Math.round(eased * 100));
       if (barEl) barEl.style.transform = `scaleX(${eased.toFixed(4)})`;
       if (t < 1) {
-        requestAnimationFrame(tick);
+        requestAnimationFrame(step);
       } else {
         setTimeout(() => {
           loader.classList.add('is-lifting');
@@ -47,19 +101,53 @@
             loader.classList.add('is-done');
             loader.setAttribute('aria-hidden', 'true');
           }, 900);
-        }, 90);
+        }, 80);
       }
     }
-    requestAnimationFrame(tick);
+    requestAnimationFrame(step);
   }
 
   runIntro(false);
   document.getElementById('replay-intro')?.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    targetY = 0;
+    smoothY = 0;
+    window.__BOKI_SMOOTH_Y__ = 0;
+    window.scrollTo(0, 0);
     runIntro(true);
   });
 
-  // ── 2. Live Shanghai Clock (HH:MM) ──
+  // ── 3. Magnetic Controls (Subtle tactile pull on nav & buttons) ──
+  if (finePointer && !reduced) {
+    document.querySelectorAll('[data-magnetic]').forEach(el => {
+      el.addEventListener('pointermove', e => {
+        const r = el.getBoundingClientRect();
+        const dx = (e.clientX - (r.left + r.width / 2)) * 0.24;
+        const dy = (e.clientY - (r.top + r.height / 2)) * 0.24;
+        el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+      });
+      el.addEventListener('pointerleave', () => {
+        el.style.transform = '';
+      });
+    });
+  }
+
+  // ── 4. Split-Line Mask Reveal on Viewport Entry ──
+  const revealEls = [...document.querySelectorAll('[data-reveal]')];
+  if ('IntersectionObserver' in window && !reduced) {
+    const revIO = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-inview');
+          revIO.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.16 });
+    revealEls.forEach(el => revIO.observe(el));
+  } else {
+    revealEls.forEach(el => el.classList.add('is-inview'));
+  }
+
+  // ── 5. Live Shanghai Clock (HH:MM) ──
   const clockEl = document.getElementById('live-clock');
   function updateClock() {
     if (!clockEl) return;
@@ -75,14 +163,14 @@
   updateClock();
   setInterval(updateClock, 15000);
 
-  // ── 3. Music Toggle (Persistent 44px Circular Button) ──
+  // ── 6. Persistent Circular Speaker Audio Toggle ──
   const audio = document.getElementById('stage-audio');
   const musicBtn = document.getElementById('musicToggle');
   function syncMusic(playing) {
     musicBtn?.classList.toggle('is-playing', playing);
     musicBtn?.setAttribute('aria-pressed', String(playing));
   }
-  function toggleMusic() {
+  musicBtn?.addEventListener('click', () => {
     if (!audio) return;
     if (audio.paused) {
       if (!audio.src && audio.dataset.src) audio.src = audio.dataset.src;
@@ -92,15 +180,15 @@
       audio.pause();
       syncMusic(false);
     }
-  }
-  musicBtn?.addEventListener('click', toggleMusic);
+  });
   audio?.addEventListener('pause', () => syncMusic(false));
   audio?.addEventListener('play', () => syncMusic(true));
 
-  // ── 4. Scroll Choreography: Nav + Marquee Skew + 3D Work Corridor + Bridge Polarity Shift ──
+  // ── 7. 60fps Master Choreography Loop (Smooth Scroll + Corridor + Bridge + Marquee) ──
   const nav = document.getElementById('nav');
   const marqueeTracks = [...document.querySelectorAll('.marquee-track')];
   const workSection = document.getElementById('work');
+  const workIntro = document.getElementById('work-intro');
   const workCards = [...document.querySelectorAll('.corridor-card')];
   const hudTitle = document.getElementById('work-hud-title');
   const hudSub = document.getElementById('work-hud-sub');
@@ -113,45 +201,63 @@
   const indexSection = document.getElementById('index');
   const contactSection = document.getElementById('contact');
 
-  // Split bridge beat sentences into per-character spans (.ch) for 3D scatter/assemble
+  // Split each bridge beat's main text into 3D scatter characters (.ch)
   bridgeBeats.forEach(beat => {
-    const text = beat.textContent.trim();
-    beat.textContent = '';
-    [...text].forEach((ch, idx) => {
-      const span = document.createElement('span');
-      span.className = 'ch';
-      span.textContent = ch;
-      span.style.setProperty('--dx', `${((idx * 37) % 140 - 70)}px`);
-      span.style.setProperty('--dy', `${((idx * 53) % 120 - 60)}px`);
-      span.style.setProperty('--dz', `${((idx * 71) % 240 - 120)}px`);
-      beat.append(span);
-    });
+    const mainEl = beat.querySelector('.beat-main');
+    if (!mainEl) return;
+    const lines = mainEl.innerHTML.split(/<br\s*\/?>/i);
+    mainEl.innerHTML = lines.map((line, li) => {
+      const chars = [...line.trim()].map((ch, ci) => {
+        const seed = li * 19 + ci * 37;
+        const dx = ((seed * 29) % 160) - 80;
+        const dy = ((seed * 43) % 130) - 65;
+        const dz = ((seed * 61) % 260) - 130;
+        return `<span class="ch" style="--dx:${dx}px;--dy:${dy}px;--dz:${dz}px">${ch}</span>`;
+      }).join('');
+      return `<span class="beat-line">${chars}</span>`;
+    }).join('');
   });
-
-  let lastY = window.scrollY;
-  let smoothSkew = 0;
 
   function clamp(v, min, max) {
     return Math.max(min, Math.min(max, v));
   }
 
-  function onScroll() {
-    const y = window.scrollY;
-    const vh = window.innerHeight || 900;
-    const dy = y - lastY;
-    lastY = y;
+  let smoothSkew = 0;
 
-    // Smart top nav hide/reveal
-    if (nav) {
-      nav.classList.toggle('is-scrolled', y > 40);
-      if (y > 180 && dy > 7) nav.classList.add('is-hidden');
-      else if (dy < -4 || y <= 140) nav.classList.remove('is-hidden');
+  function masterLoop() {
+    // Advance smooth inertia scroll
+    if (finePointer && !reduced && !isModalLocked()) {
+      const diff = targetY - smoothY;
+      if (Math.abs(diff) > 0.15) {
+        const step = diff * 0.105;
+        smoothY += step;
+        velocityY = step;
+        window.scrollTo(0, Math.round(smoothY));
+      } else {
+        smoothY = targetY;
+        velocityY *= 0.8;
+      }
+      window.__BOKI_SMOOTH_Y__ = smoothY;
+    } else {
+      velocityY = window.scrollY - smoothY;
+      smoothY = window.scrollY;
+      window.__BOKI_SMOOTH_Y__ = smoothY;
     }
 
-    // Marquee velocity skew
+    const y = smoothY;
+    const vh = window.innerHeight || 900;
+
+    // Smart top nav
+    if (nav) {
+      nav.classList.toggle('is-scrolled', y > 48);
+      if (y > 200 && velocityY > 2.2) nav.classList.add('is-hidden');
+      else if (velocityY < -1.5 || y <= 140) nav.classList.remove('is-hidden');
+    }
+
+    // Marquee kinetic skew
     if (!reduced && marqueeTracks.length) {
-      const targetSkew = clamp(dy * 0.16, -8, 8);
-      smoothSkew += (targetSkew - smoothSkew) * 0.25;
+      const goalSkew = clamp(velocityY * 0.22, -7.5, 7.5);
+      smoothSkew += (goalSkew - smoothSkew) * 0.18;
       marqueeTracks.forEach((track, i) => {
         track.style.setProperty('--skew', `${(i % 2 === 0 ? smoothSkew : -smoothSkew).toFixed(2)}deg`);
       });
@@ -159,92 +265,98 @@
 
     // 3D Spatial Work Corridor
     if (workSection && workCards.length) {
-      const rect = workSection.getBoundingClientRect();
+      const top = workSection.offsetTop;
       const span = Math.max(1, workSection.offsetHeight - vh);
-      const prog = clamp(-rect.top / span, 0, 1);
+      const prog = clamp((y - top) / span, 0, 1);
+
       if (hudFill) hudFill.style.transform = `scaleX(${prog.toFixed(4)})`;
 
+      // Fade out left intro title smoothly as first cards fly forward
+      if (workIntro) {
+        const introAlpha = clamp(1 - prog * 4.2, 0, 1);
+        workIntro.style.opacity = introAlpha.toFixed(3);
+        workIntro.style.transform = `translate3d(${(-prog * 80).toFixed(1)}px, -50%, 0)`;
+      }
+
       const total = workCards.length;
-      const focusIdx = prog * (total - 1);
-      let nearestIdx = 0;
-      let nearestDist = Infinity;
+      const focus = prog * (total - 0.85);
+      let nearest = 0;
+      let minD = Infinity;
 
       workCards.forEach((card, i) => {
-        const delta = i - focusIdx; // 0 = focal plane, >0 = deeper in Z, <0 = passed camera
-        const absD = Math.abs(delta);
-        if (absD < nearestDist) {
-          nearestDist = absD;
-          nearestIdx = i;
-        }
-        const z = -delta * 520;
-        const lane = i % 2 === 0 ? 1 : -1;
-        const x = lane * (window.innerWidth < 760 ? 22 : 165) + delta * lane * 45;
-        const yOff = delta * 58;
-        const rotY = -lane * 7 - delta * lane * 4;
-        const opacity = delta < -0.75 ? clamp(1 - (-delta - 0.75) * 2.2, 0, 1) : clamp(1 - Math.max(0, delta - 0.25) * 0.65, 0, 1);
-        const scale = clamp(1 - Math.max(0, delta) * 0.12 + Math.max(0, -delta) * 0.08, 0.55, 1.25);
+        const delta = i - focus; // 0 = focal plane, >0 = deeper in Z, <0 = flying past viewer
+        const ad = Math.abs(delta);
+        if (ad < minD) { minD = ad; nearest = i; }
 
-        card.style.transform = `translate3d(${x.toFixed(1)}px, ${yOff.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+        const lane = i % 2 === 0 ? -1 : 1;
+        const spreadX = window.innerWidth < 860 ? 0 : lane * Math.min(230, window.innerWidth * 0.16);
+        const x = spreadX + delta * lane * 28;
+        const yOff = delta * 44;
+        const z = -delta * 560;
+        const opacity = delta < -0.55
+          ? clamp(1 - (-delta - 0.55) * 2.1, 0, 1)
+          : clamp(1 - Math.max(0, delta - 0.35) * 0.52, 0, 1);
+
+        card.style.transform = `translate3d(${x.toFixed(1)}px, ${yOff.toFixed(1)}px, ${z.toFixed(1)}px)`;
         card.style.opacity = opacity.toFixed(3);
-        card.style.pointerEvents = absD < 0.55 ? 'auto' : 'none';
-        card.classList.toggle('is-near', absD < 0.42);
+        card.style.pointerEvents = ad < 0.55 ? 'auto' : 'none';
+        card.classList.toggle('is-near', ad < 0.48);
       });
 
-      const activeCard = workCards[nearestIdx];
-      if (activeCard) {
-        if (hudTitle) hudTitle.textContent = activeCard.dataset.title || '';
-        if (hudSub) hudSub.textContent = activeCard.dataset.sub || '';
-        if (hudCount) hudCount.textContent = `${nearestIdx + 1}/${total}`;
+      const cur = workCards[nearest];
+      if (cur) {
+        if (hudTitle) hudTitle.textContent = cur.dataset.title || '';
+        if (hudSub) hudSub.textContent = cur.dataset.sub || '';
+        if (hudCount) hudCount.textContent = `${nearest + 1} / ${total}`;
       }
     }
 
-    // Starlight Bridge + Radial Light Orb Polarity Shift into Paper Index
+    // Starlight Bridge + Seamless Radial Light Polarity Shift into #index
     let paperActive = false;
     if (bridgeSection) {
-      const rect = bridgeSection.getBoundingClientRect();
+      const top = bridgeSection.offsetTop;
       const span = Math.max(1, bridgeSection.offsetHeight - vh);
-      const prog = clamp(-rect.top / span, 0, 1);
+      const prog = clamp((y - top) / span, 0, 1);
 
-      // 3 beats span 0..0.76, radial light orb expands 0.72..1.0
       bridgeBeats.forEach((beat, i) => {
-        const start = i * 0.25;
-        const mid = start + 0.12;
-        const end = start + 0.26;
-        let intensity = 0;
-        if (prog >= start && prog <= end) {
-          intensity = prog < mid ? (prog - start) / (mid - start) : 1 - (prog - mid) / (end - mid);
+        const s = i * 0.27;
+        const m = s + 0.13;
+        const e = s + 0.28;
+        let inten = 0;
+        if (prog >= s && prog <= e) {
+          inten = prog < m ? (prog - s) / (m - s) : 1 - (prog - m) / (e - m);
         }
-        const scatter = 1 - clamp(intensity * 1.4, 0, 1);
-        beat.style.opacity = clamp(intensity * 1.6, 0, 1).toFixed(3);
+        const scatter = Math.pow(1 - clamp(inten * 1.25, 0, 1), 1.5);
+        beat.style.opacity = clamp(inten * 1.45, 0, 1).toFixed(3);
         beat.style.setProperty('--scatter', scatter.toFixed(3));
       });
 
-      const orbProg = clamp((prog - 0.72) / 0.25, 0, 1);
+      const orbProg = clamp((prog - 0.76) / 0.22, 0, 1);
       if (bridgeLight) {
-        const scale = orbProg * 28;
+        const maxDim = Math.hypot(window.innerWidth, vh);
+        const scale = (orbProg * orbProg) * (maxDim / 42);
         bridgeLight.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(3)})`;
-        bridgeLight.style.opacity = orbProg > 0.01 ? '1' : '0';
+        bridgeLight.style.opacity = orbProg > 0.005 ? '1' : '0';
       }
-      if (prog >= 0.88) paperActive = true;
+      if (prog >= 0.90) paperActive = true;
     }
 
     if (indexSection) {
-      const ir = indexSection.getBoundingClientRect();
-      if (ir.top <= vh * 0.45 && ir.bottom >= vh * 0.3) paperActive = true;
+      const irTop = indexSection.offsetTop;
+      const irBot = irTop + indexSection.offsetHeight;
+      if (y + vh * 0.55 >= irTop && y + vh * 0.35 <= irBot) paperActive = true;
     }
-    if (contactSection) {
-      const cr = contactSection.getBoundingClientRect();
-      if (cr.top <= vh * 0.42) paperActive = false;
+    if (contactSection && y + vh * 0.45 >= contactSection.offsetTop) {
+      paperActive = false;
     }
 
     body.classList.toggle('theme-paper', paperActive);
+
+    requestAnimationFrame(masterLoop);
   }
+  requestAnimationFrame(masterLoop);
 
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll, { passive: true });
-  onScroll();
-
-  // ── 5. Filterable Paper Index ──
+  // ── 8. Filterable Paper Index ──
   const filterBtns = [...document.querySelectorAll('.index-filter')];
   const indexRows = [...document.querySelectorAll('.index-row')];
   const indexCount = document.getElementById('index-count');
@@ -263,15 +375,13 @@
     });
   });
 
-  // ── 6. 50/50 Split-Screen Detail Drawer ──
+  // ── 9. 50/50 Split-Screen Detail Drawer ──
   const drawer = document.getElementById('detail-drawer');
   const detailItems = window.__BOKI_ITEMS__ || [];
-  let activeDetailIdx = -1;
 
   function openDetail(index) {
     const item = detailItems[index];
     if (!drawer || !item) return;
-    activeDetailIdx = index;
 
     const art = drawer.querySelector('.detail-art-img');
     const code = drawer.querySelector('.detail-code');
@@ -281,15 +391,15 @@
     const specList = drawer.querySelector('.detail-specs');
     const primaryCta = drawer.querySelector('.detail-cta-primary');
     const secondaryCta = drawer.querySelector('.detail-cta-secondary');
-    const nextBtn = drawer.querySelector('.detail-next');
+    const nextBtn = drawer.querySelector('.detail-next-btn');
+    const nextName = drawer.querySelector('.detail-next-name');
 
-    if (art) {
-      art.style.backgroundImage = item.cover ? `url("${item.cover}")` : 'none';
-      art.dataset.stamp = item.stamp || item.title;
+    if (art && window.BokiSculptures) {
+      art.style.backgroundImage = `url("${window.BokiSculptures.getArt(item.sculpture)}")`;
     }
-    if (code) code.textContent = `${item.code} · ${item.category}`;
+    if (code) code.textContent = `${item.category}，${item.date}`;
     if (title) title.textContent = item.title;
-    if (sub) sub.textContent = item.subtitle || '';
+    if (sub) sub.textContent = item.enTitle || item.subtitle || '';
     if (desc) desc.textContent = item.summary || '';
 
     if (specList) {
@@ -322,8 +432,10 @@
     }
 
     const nextIdx = (index + 1) % detailItems.length;
-    if (nextBtn && detailItems[nextIdx]) {
-      nextBtn.textContent = `下一项：${detailItems[nextIdx].title} →`;
+    if (nextName && detailItems[nextIdx]) {
+      nextName.textContent = detailItems[nextIdx].title;
+    }
+    if (nextBtn) {
       nextBtn.onclick = () => openDetail(nextIdx);
     }
 
@@ -340,7 +452,7 @@
     body.classList.remove('detail-open');
     setTimeout(() => {
       if (!drawer.classList.contains('is-open')) drawer.hidden = true;
-    }, 520);
+    }, 560);
   }
 
   drawer?.querySelector('.detail-close')?.addEventListener('click', closeDetail);
@@ -358,7 +470,7 @@
     });
   });
 
-  // ── 7. Contact Copy Action ──
+  // ── 10. Contact Domain Copy Toast ──
   const copyBtn = document.getElementById('copy-contact');
   const copyToast = document.getElementById('copy-toast');
   copyBtn?.addEventListener('click', async () => {
@@ -370,20 +482,22 @@
     }
   });
 
-  // ── 8. Native 2D Physics Pit (Zero External CDN, Tactile Grab & Throw) ──
+  // ── 11. Open-Stage 2D Physics Toybox (Pills tumble across full Contact floor!) ──
   const pit = document.getElementById('physics-pit');
   if (pit) {
     const PILLS = [
       { label: 'TXT → MD', style: 'blush', serif: true, action: 'md' },
-      { label: '2234 工坊', style: 'paper' },
-      { label: 'Hexo', style: 'outline' },
-      { label: 'JavaScript', style: 'paper' },
+      { label: 'TypeScript', style: 'paper' },
       { label: 'Python', style: 'outline' },
-      { label: 'Electron', style: 'paper' },
+      { label: '2234 工坊', style: 'paper' },
+      { label: 'Electron', style: 'outline' },
       { label: 'LaTeX', style: 'blush', serif: true },
-      { label: 'AI Agent', style: 'outline' },
+      { label: 'DeepSeek', style: 'paper' },
+      { label: 'Hexo', style: 'outline' },
+      { label: 'WebGL', style: 'blush' },
       { label: 'Markdown', style: 'paper' },
-      { label: 'WebGL', style: 'outline' },
+      { label: 'AI Agent', style: 'outline' },
+      { label: 'SQLite', style: 'paper', serif: true },
       { label: 'BLEACH', style: 'blush', serif: true },
       { label: 'zpf2234.com', style: 'paper', serif: true }
     ];
@@ -397,7 +511,7 @@
     function startPit() {
       if (started) return;
       started = true;
-      const W = Math.max(300, pit.clientWidth);
+      const W = Math.max(320, pit.clientWidth);
       const H = Math.max(260, pit.clientHeight);
 
       PILLS.forEach((item, i) => {
@@ -408,20 +522,20 @@
         el.setAttribute('data-cursor', 'toss');
         pit.append(el);
 
-        const bw = Math.max(96, el.offsetWidth);
-        const bh = Math.max(46, el.offsetHeight);
-        const cols = Math.max(3, Math.floor(W / 170));
+        const bw = Math.max(104, el.offsetWidth);
+        const bh = Math.max(48, el.offsetHeight);
+        const cols = Math.max(3, Math.floor(W / 175));
         const col = i % cols;
         const row = Math.floor(i / cols);
 
         const b = {
           el, item, w: bw, h: bh,
-          x: clamp((col + 0.5) * (W / cols) + (Math.random() - 0.5) * 26, bw / 2 + 12, W - bw / 2 - 12),
-          y: reduced ? H - bh / 2 - 16 - row * (bh + 12) : -50 - i * 54,
-          vx: (Math.random() - 0.5) * 180,
-          vy: reduced ? 0 : 60 + Math.random() * 90,
-          a: (Math.random() - 0.5) * 0.25,
-          va: (Math.random() - 0.5) * 1.5
+          x: clamp((col + 0.5) * (W / cols) + (Math.random() - 0.5) * 34, bw / 2 + 12, W - bw / 2 - 12),
+          y: reduced ? H - bh / 2 - 14 - row * (bh + 12) : -60 - i * 56,
+          vx: (Math.random() - 0.5) * 190,
+          vy: reduced ? 0 : 70 + Math.random() * 110,
+          a: (Math.random() - 0.5) * 0.34,
+          va: (Math.random() - 0.5) * 1.6
         };
 
         el.addEventListener('pointerdown', e => {
@@ -447,8 +561,8 @@
         const dx = px - lpx, dy = py - lpy;
         if (Math.hypot(dx, dy) > 4) moved = true;
         dragged.x = px + ox; dragged.y = py + oy;
-        dragged.vx = dx * 30; dragged.vy = dy * 30;
-        dragged.va = dx * 0.04;
+        dragged.vx = dx * 32; dragged.vy = dy * 32;
+        dragged.va = dx * 0.045;
         lpx = px; lpy = py;
       }, { passive: true });
 
@@ -474,21 +588,21 @@
         for (const b of bodies) {
           if (b === dragged) continue;
           if (!reduced) {
-            b.vy += 1050 * dt;
+            b.vy += 1100 * dt;
             b.x += b.vx * dt;
             b.y += b.vy * dt;
             b.a += b.va * dt;
-            b.vx *= Math.pow(0.86, dt);
+            b.vx *= Math.pow(0.87, dt);
             b.va *= Math.pow(0.35, dt);
           }
           const hw = b.w / 2, hh = b.h / 2;
-          if (b.x - hw < 10) { b.x = hw + 10; b.vx = Math.abs(b.vx) * 0.55; }
-          if (b.x + hw > W2 - 10) { b.x = W2 - hw - 10; b.vx = -Math.abs(b.vx) * 0.55; }
-          if (b.y + hh > H2 - 10) {
-            b.y = H2 - hh - 10;
-            b.vy = Math.abs(b.vy) > 45 ? -b.vy * 0.42 : 0;
+          if (b.x - hw < 6) { b.x = hw + 6; b.vx = Math.abs(b.vx) * 0.58; }
+          if (b.x + hw > W2 - 6) { b.x = W2 - hw - 6; b.vx = -Math.abs(b.vx) * 0.58; }
+          if (b.y + hh > H2 - 8) {
+            b.y = H2 - hh - 8;
+            b.vy = Math.abs(b.vy) > 48 ? -b.vy * 0.44 : 0;
             b.vx *= 0.92;
-            b.a *= 0.92;
+            b.a *= 0.93;
           }
         }
 
@@ -504,16 +618,16 @@
                 if (a !== dragged) a.x -= s * px * 0.5;
                 if (b !== dragged) b.x += s * px * 0.5;
                 const avg = (a.vx + b.vx) * 0.5;
-                if (a !== dragged) a.vx = avg - (b.vx - a.vx) * 0.25;
-                if (b !== dragged) b.vx = avg + (b.vx - a.vx) * 0.25;
+                if (a !== dragged) a.vx = avg - (b.vx - a.vx) * 0.28;
+                if (b !== dragged) b.vx = avg + (b.vx - a.vx) * 0.28;
               } else {
                 const s = dy >= 0 ? 1 : -1;
                 if (a !== dragged) a.y -= s * py * 0.5;
                 if (b !== dragged) b.y += s * py * 0.5;
                 const rvy = b.vy - a.vy;
                 if (rvy * s < 0) {
-                  if (a !== dragged) a.vy += rvy * 0.45;
-                  if (b !== dragged) b.vy -= rvy * 0.45;
+                  if (a !== dragged) a.vy += rvy * 0.46;
+                  if (b !== dragged) b.vy -= rvy * 0.46;
                 }
               }
             }
@@ -531,15 +645,14 @@
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver(entries => {
         if (entries.some(e => e.isIntersecting)) { startPit(); io.disconnect(); }
-      }, { rootMargin: '120px' });
+      }, { rootMargin: '150px' });
       io.observe(pit);
     } else {
       startPit();
     }
   }
 
-  // ── 9. Context-Aware Orbital Lens Cursor ──
-  const finePointer = window.matchMedia('(pointer: fine) and (hover: hover)').matches;
+  // ── 12. Context-Aware Orbital Crosshair Lens Cursor ──
   const cDot = document.getElementById('cursor-dot');
   const cRing = document.getElementById('cursor-ring');
   const cText = document.getElementById('cursor-orbit-text');
@@ -549,11 +662,11 @@
     let mx = -100, my = -100, rx = -100, ry = -100, shown = false;
 
     const LABELS = {
-      view: '查看详情 · VIEW PROJECT · ',
-      read: '阅读随记 · READ ARTICLE · ',
-      md: '打开写MD · TXT TO MD · ',
-      copy: '复制链接 · COPY DOMAIN · ',
-      toss: '拖动抛掷 · GRAB & TOSS · '
+      view: '查看作品 · View project · ',
+      read: '阅读随记 · Read note · ',
+      md: '打开写MD · Open studio · ',
+      copy: '复制域名 · Copy link · ',
+      toss: '抓起抛掷 · Grab & toss · '
     };
 
     window.addEventListener('pointermove', e => {
@@ -588,17 +701,17 @@
       cRing.classList.remove('is-visible');
     });
 
-    function anim() {
+    function animCursor() {
       rx += (mx - rx) * 0.16;
       ry += (my - ry) * 0.16;
       cDot.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
       cRing.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
-      requestAnimationFrame(anim);
+      requestAnimationFrame(animCursor);
     }
-    requestAnimationFrame(anim);
+    requestAnimationFrame(animCursor);
   }
 
-  // ── 10. Global Shortcuts (M -> MD Studio) ──
+  // ── 13. Keyboard Shortcut: M opens TXT -> MD Studio ──
   document.addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
     const t = e.target;

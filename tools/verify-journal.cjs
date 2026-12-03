@@ -10,7 +10,7 @@ const links = [...new Set([...html.matchAll(/(?:href|src|data-src)="(\/[^"#]*)"/
 const missing = links.filter(link => !fs.existsSync(path.join(root, link.endsWith('/') ? link + 'index.html' : link)));
 assert.deepEqual(missing, [], 'Homepage links and local resources must exist');
 
-assert(html.includes('/css/boki-studio.css') && html.includes('/js/particle-stage.js') && html.includes('/js/boki-kinetic.js'), 'Kinetic editorial assets must be loaded');
+assert(html.includes('/css/boki-studio.css') && html.includes('/js/work-sculptures.js') && html.includes('/js/particle-stage.js') && html.includes('/js/boki-kinetic.js'), 'Kinetic editorial assets must be loaded');
 assert(html.includes('id="loader"') && html.includes('id="loader-counter"'), 'Preloader curtain must be present');
 assert(html.includes('id="gl"') && html.includes('hero-petal'), 'Particle canvas and petals must be present');
 assert(html.includes('id="work"') && html.includes('id="bridge"') && html.includes('id="index"'), 'Corridor, bridge, and paper index sections must be present');
