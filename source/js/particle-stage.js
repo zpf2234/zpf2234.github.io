@@ -617,6 +617,7 @@
 
   let paperBlend = 0;
   let heroCrabBlend = 0;
+  let contactBloomBlend = 0;
 
   function smoothstep(t) {
     const c = t < 0 ? 0 : (t > 1 ? 1 : t);
@@ -650,17 +651,15 @@
       }
     }
 
-    // Section morph timeline synced directly with STAGE.mobius & STAGE.conv!
+    // Section morph timeline synced directly with STAGE.mobius & STAGE.bloom!
     let wHero = 0, wAbout = 0, wStars = 0, wMobius = 0, wContact = 0;
     const mobGoal = st ? st.mobius : 0;
-    const bloomGoal = y > contactTop - vh * 0.85
-      ? smoothstep((y - (contactTop - vh * 0.85)) / Math.max(1, vh * 0.70))
-      : 0;
+    const bloomGoal = st && typeof st.bloom === 'number'
+      ? st.bloom
+      : (y > contactTop - vh * 0.80 ? smoothstep((y - (contactTop - vh * 0.80)) / Math.max(1, vh * 0.68)) : 0);
 
     if (bloomGoal > 0.001) {
-      wContact = bloomGoal;
-      wStars = (1 - bloomGoal) * (1 - mobGoal);
-      wMobius = (1 - bloomGoal) * mobGoal;
+      wContact = 1;
     } else if (mobGoal > 0.001) {
       wMobius = mobGoal;
       wStars = 1 - mobGoal;
@@ -676,7 +675,7 @@
       wStars = 1;
     }
 
-    return { wHero, wAbout, wStars, wMobius, wContact, heroAutoGoal, y };
+    return { wHero, wAbout, wStars, wMobius, wContact, bloomGoal, heroAutoGoal, y };
   }
 
   let lastTime = performance.now();
@@ -693,8 +692,11 @@
     const time = now * 0.001;
     const st = window.__BOKI_STAGE__;
 
-    const { wHero, wAbout, wStars, wMobius, wContact, heroAutoGoal, y } = computeStageWeights(time);
+    const { wHero, wAbout, wStars, wMobius, wContact, bloomGoal, heroAutoGoal, y } = computeStageWeights(time);
     heroCrabBlend += (heroAutoGoal - heroCrabBlend) * Math.min(1, dt * 4.2);
+    // Smoothly advance/rewind contactBloomBlend so even fast wheel flicks visibly cascade particles down from above!
+    const bloomRate = bloomGoal > contactBloomBlend ? 2.4 : 4.8;
+    contactBloomBlend += (bloomGoal - contactBloomBlend) * Math.min(1, dt * bloomRate);
 
     const onPaper = document.body.classList.contains('theme-paper') ? 1 : 0;
     paperBlend += (onPaper - paperBlend) * Math.min(1, dt * 6.5);
@@ -871,8 +873,8 @@
         depthScale = depthScale * (1 - wMobius) + (0.80 + 0.34 * perspM) * wMobius;
       }
 
-      // 5. Contact Close-Up 3D Blooming Crabapple Blossom perched above zpf2234.com
-      if (wContact > 0.001) {
+      // 5. Contact Close-Up 3D Crabapple Blossom: Staggered Top-Down Cascade Stream from Upper Sky!
+      if (wContact > 0.001 || contactBloomBlend > 0.002) {
         const lx = kPos[i3], ly = kPos[i3 + 1], lz = kPos[i3 + 2];
         const x1 = lx * cosY + lz * sinY;
         const z1 = -lx * sinY + lz * cosY;
@@ -880,11 +882,35 @@
         const z2 = ly * sinP + z1 * cosP;
         const perspK = FOV / (FOV - z2 > 260 ? FOV - z2 : 260);
 
-        gx += (contactCx + x1 * perspK) * wContact;
-        gy += (contactCy + y2 * perspK) * wContact;
-        goalTone += kTone[i] * wContact;
-        const kAlpha = (i % 5 === 0) ? 0.34 : 0.05;
-        alphaMul = alphaMul * (1 - wContact) + kAlpha * wContact;
+        const targetX = contactCx + x1 * perspK;
+        const targetY = contactCy + y2 * perspK;
+
+        // Deterministic per-particle stagger (0..1) so particles pour downward in a continuous luminous ribbon!
+        const stag = ((i * 73) & 1023) * 0.0009765625;
+        let tbRaw = contactBloomBlend * 1.72 - stag * 0.72;
+        if (tbRaw < 0) tbRaw = 0; else if (tbRaw > 1) tbRaw = 1;
+        const tb = tbRaw * tbRaw * (3 - 2 * tbRaw);
+
+        // Celestial upper-sky origin stream (matching reference center-top radiant flowing down toward the flower!)
+        const cSdLocal = cosSd[i], sSdLocal = sinSd[i];
+        const origX = midX * 0.88 + cSdLocal * (W * 0.14);
+        const origY = -36 - (sSdLocal > 0 ? sSdLocal : -sSdLocal) * (H * 0.18);
+        const arc = tb * (1 - tb) * 4;
+
+        const streamX = origX + (targetX - origX) * tb - arc * (92 + cSdLocal * 38);
+        const streamY = origY + (targetY - origY) * tb + arc * (sSdLocal * 24);
+
+        const wC = wContact > 0.001 ? 1 : smoothstep(contactBloomBlend * 5);
+        gx = gx * (1 - wC) + streamX * wC;
+        gy = gy * (1 - wC) + streamY * wC;
+        goalTone = goalTone * (1 - wC) + kTone[i] * wC;
+
+        const keepK = (i % 5 === 0) ? 0.36 : 0.055;
+        // Brighter while streaming down in ribbon, settling to crisp delicate keepK inside the miniature flower!
+        const streamGlow = (1 - tb) * tb * 1.15;
+        const entryFade = tbRaw < 0.08 ? tbRaw / 0.08 : 1;
+        const kAlpha = (keepK + streamGlow * 0.22) * entryFade;
+        alphaMul = alphaMul * (1 - wC) + kAlpha * wC;
       }
 
       // Singularity Spiral Collapse at end of #bridge before #bridge-light floods the screen!

@@ -16,6 +16,7 @@
     warp: 0,
     mobius: 0,
     conv: 0,
+    bloom: 0,
     paperActive: false
   };
   window.__BOKI_STAGE__ = STAGE;
@@ -474,8 +475,13 @@
       const irBot = irTop + indexSection.offsetHeight;
       if (y + vh * 0.35 >= irTop && y + vh * 0.35 <= irBot) paperActive = true;
     }
-    if (contactSection && y + vh * 0.42 >= contactSection.offsetTop) {
-      paperActive = false;
+    if (contactSection) {
+      const cTopVp = contactSection.getBoundingClientRect().top;
+      // Flip back to #2A30D8 ultramarine early (top 86%) so user watches particles stream down from above!
+      if (cTopVp <= vh * 0.86) {
+        paperActive = false;
+      }
+      STAGE.bloom = clamp((vh * 0.82 - cTopVp) / Math.max(1, vh * 0.70), 0, 1);
     }
 
     STAGE.paperActive = paperActive;
@@ -672,163 +678,214 @@
     }
   });
 
-  // ── 11. Open-Stage 2D Physics Toybox ──
+  // ── 11. Official Matter.js Circular Rigid-Body Physics Pit (Balls + Spring Constraint + Ripple!) ──
   const pit = document.getElementById('physics-pit');
-  if (pit) {
-    const PILLS = [
-      { label: 'TXT → MD', style: 'blush', serif: true, action: 'md' },
-      { label: 'TypeScript', style: 'paper' },
-      { label: 'Python', style: 'outline' },
-      { label: '2234 工坊', style: 'paper' },
-      { label: 'Electron', style: 'outline' },
-      { label: 'LaTeX', style: 'blush', serif: true },
-      { label: 'DeepSeek', style: 'paper' },
-      { label: 'Hexo', style: 'outline' },
-      { label: 'WebGL', style: 'blush' },
-      { label: 'Markdown', style: 'paper' },
-      { label: 'AI Agent', style: 'outline' },
-      { label: 'SQLite', style: 'paper', serif: true },
-      { label: 'BLEACH', style: 'blush', serif: true },
-      { label: 'zpf2234.com', style: 'paper', serif: true }
+  if (pit && window.Matter) {
+    const BALLS = [
+      { label: 'TXT → MD', style: 'blush', serif: true, d: 104 },
+      { label: 'TypeScript', style: 'paper', d: 112 },
+      { label: 'Python', style: 'outline', d: 94 },
+      { label: '2234 工坊', style: 'paper', d: 106 },
+      { label: 'Electron', style: 'outline', d: 100 },
+      { label: 'LaTeX', style: 'blush', serif: true, d: 88 },
+      { label: 'DeepSeek', style: 'paper', serif: true, d: 106 },
+      { label: 'Hexo', style: 'outline', d: 84 },
+      { label: 'WebGL', style: 'blush', d: 92 },
+      { label: 'Markdown', style: 'paper', d: 108 },
+      { label: 'Agent', style: 'outline', serif: true, d: 88 },
+      { label: 'SQLite', style: 'paper', d: 92 },
+      { label: 'Node.js', style: 'outline', d: 96 },
+      { label: 'BLEACH', style: 'blush', serif: true, d: 96 },
+      { label: 'LLM', style: 'outline', d: 82 },
+      { label: 'zpf2234', style: 'paper', serif: true, d: 102 }
     ];
 
-    const bodies = [];
-    let started = false, dragged = null, moved = false;
-    let ox = 0, oy = 0, lpx = 0, lpy = 0;
+    let physicsStarted = false;
+    let pitVisible = true;
 
-    function startPit() {
-      if (started) return;
-      started = true;
-      const W = Math.max(320, pit.clientWidth);
-      const H = Math.max(260, pit.clientHeight);
+    function startPhysics() {
+      if (physicsStarted) return;
+      physicsStarted = true;
 
-      PILLS.forEach((item, i) => {
-        const el = document.createElement('button');
-        el.type = 'button';
-        el.className = `pit-pill pit-${item.style}${item.serif ? ' pit-serif' : ''}`;
-        el.textContent = item.label;
-        el.setAttribute('data-cursor', 'toss');
-        pit.append(el);
+      const { Engine, Bodies, Composite, Constraint, Body } = window.Matter;
+      const engine = Engine.create({ gravity: { y: 1.1 } });
+      const getW = () => Math.max(320, pit.clientWidth);
+      const getH = () => Math.max(280, pit.clientHeight);
+      const wallOpt = { isStatic: true, restitution: 0.45, friction: 0.2 };
 
-        const bw = Math.max(104, el.offsetWidth);
-        const bh = Math.max(48, el.offsetHeight);
-        const cols = Math.max(3, Math.floor(W / 175));
-        const col = i % cols;
-        const row = Math.floor(i / cols);
+      let walls = [];
+      let lastW = getW();
+      const items = [];
 
-        const b = {
-          el, item, w: bw, h: bh,
-          x: clamp((col + 0.5) * (W / cols) + (Math.random() - 0.5) * 34, bw / 2 + 12, W - bw / 2 - 12),
-          y: reduced ? H - bh / 2 - 14 - row * (bh + 12) : -60 - i * 56,
-          vx: (Math.random() - 0.5) * 190,
-          vy: reduced ? 0 : 70 + Math.random() * 110,
-          a: (Math.random() - 0.5) * 0.34,
-          va: (Math.random() - 0.5) * 1.6
-        };
+      function buildWalls() {
+        if (walls.length) Composite.remove(engine.world, walls);
+        const cw = getW(), ch = getH();
+        walls = [
+          Bodies.rectangle(cw * 0.5, ch + 50, cw * 3, 100, wallOpt),
+          Bodies.rectangle(-50, ch * 0.5 - 1000, 100, ch + 2400, wallOpt),
+          Bodies.rectangle(cw + 50, ch * 0.5 - 1000, 100, ch + 2400, wallOpt)
+        ];
+        Composite.add(engine.world, walls);
+      }
 
-        el.addEventListener('pointerdown', e => {
-          dragged = b; moved = false;
-          const r = pit.getBoundingClientRect();
-          const px = e.clientX - r.left, py = e.clientY - r.top;
-          ox = b.x - px; oy = b.y - py; lpx = px; lpy = py;
-          b.vx = 0; b.vy = 0;
-          el.classList.add('is-grabbed');
-          el.setPointerCapture?.(e.pointerId);
+      function syncPitLayout() {
+        const cw = getW(), ch = getH();
+        buildWalls();
+        const scaleX = lastW > 0 ? cw / lastW : 1;
+        items.forEach(it => {
+          const nx = clamp(it.b.position.x * scaleX, it.r + 8, Math.max(it.r + 8, cw - it.r - 8));
+          const ny = Math.min(it.b.position.y, ch - it.r - 4);
+          Body.setPosition(it.b, { x: nx, y: ny });
+          Body.setVelocity(it.b, { x: it.b.velocity.x * 0.3, y: Math.min(it.b.velocity.y, 0) });
         });
-        bodies.push(b);
+        lastW = cw;
+      }
+
+      buildWalls();
+      if ('ResizeObserver' in window) {
+        new ResizeObserver(syncPitLayout).observe(pit);
+      }
+
+      const scaleFactor = window.innerWidth < 700 ? 0.80 : 1.0;
+      BALLS.forEach((spec, k) => {
+        setTimeout(() => {
+          const d = Math.round(spec.d * scaleFactor);
+          const r = d * 0.5;
+          const el = document.createElement('div');
+          el.className = `pit-ball pit-${spec.style}${spec.serif ? ' pit-serif' : ''}`;
+          el.style.setProperty('--d', `${d}px`);
+          el.textContent = spec.label;
+          el.setAttribute('data-cursor', 'toss');
+          pit.appendChild(el);
+
+          const cw = getW(), ch = getH();
+          const slot = (k + 0.5) / BALLS.length;
+          const sx = clamp(slot * (cw - 80) + 40 + (Math.random() - 0.5) * 90, r + 12, Math.max(r + 12, cw - r - 12));
+          const sy = reduced ? (ch - r - 12 - Math.floor(k / 6) * (d + 8)) : (-110 - Math.random() * 210);
+
+          const b = Bodies.circle(sx, sy, r, {
+            restitution: 0.50,
+            friction: 0.18,
+            frictionAir: 0.011,
+            density: 0.0022
+          });
+          Body.setAngle(b, (Math.random() - 0.5) * 0.8);
+          if (!reduced) {
+            Body.setAngularVelocity(b, (Math.random() - 0.5) * 0.08);
+          }
+          Composite.add(engine.world, b);
+          items.push({ el, b, r, d, spec });
+        }, reduced ? 0 : k * 85);
       });
 
-      window.addEventListener('pointermove', e => {
-        if (!dragged) return;
-        const r = pit.getBoundingClientRect();
-        const px = e.clientX - r.left, py = e.clientY - r.top;
-        const dx = px - lpx, dy = py - lpy;
-        if (Math.hypot(dx, dy) > 4) moved = true;
-        dragged.x = px + ox; dragged.y = py + oy;
-        dragged.vx = dx * 32; dragged.vy = dy * 32;
-        dragged.va = dx * 0.045;
-        lpx = px; lpy = py;
-      }, { passive: true });
-
-      const drop = () => {
-        if (!dragged) return;
-        const rel = dragged;
-        rel.el.classList.remove('is-grabbed');
-        dragged = null;
-        if (!moved && rel.item.action === 'md') {
-          document.querySelector('[data-open-md-studio]')?.click();
-        }
+      const toPit = e => {
+        const rect = pit.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
       };
-      window.addEventListener('pointerup', drop);
-      window.addEventListener('pointercancel', drop);
 
-      let prev = performance.now();
-      function loop(now) {
-        const dt = Math.min(0.032, (now - prev) / 1000);
-        prev = now;
-        const W2 = pit.clientWidth, H2 = pit.clientHeight;
+      let grab = null;
+      let tap = null;
 
-        for (const b of bodies) {
-          if (b === dragged) continue;
-          if (!reduced) {
-            b.vy += 1100 * dt;
-            b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.va * dt;
-            b.vx *= Math.pow(0.87, dt);
-            b.va *= Math.pow(0.35, dt);
-          }
-          const hw = b.w / 2, hh = b.h / 2;
-          if (b.x - hw < 6) { b.x = hw + 6; b.vx = Math.abs(b.vx) * 0.58; }
-          if (b.x + hw > W2 - 6) { b.x = W2 - hw - 6; b.vx = -Math.abs(b.vx) * 0.58; }
-          if (b.y + hh > H2 - 8) {
-            b.y = H2 - hh - 8;
-            b.vy = Math.abs(b.vy) > 48 ? -b.vy * 0.44 : 0;
-            b.vx *= 0.92; b.a *= 0.93;
-          }
+      pit.addEventListener('pointerdown', e => {
+        if (e.button > 0) return;
+        const el = e.target instanceof Element ? e.target.closest('.pit-ball') : null;
+        const it = el && items.find(x => x.el === el);
+        if (!it) {
+          tap = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
+          return;
         }
+        if (grab) return;
+        e.preventDefault();
+        try { el.setPointerCapture(e.pointerId); } catch (_) {}
 
-        for (let i = 0; i < bodies.length; i++) {
-          for (let j = i + 1; j < bodies.length; j++) {
-            const a = bodies[i], b = bodies[j];
-            const dx = b.x - a.x, dy = b.y - a.y;
-            const minX = (a.w + b.w) * 0.47, minY = (a.h + b.h) * 0.52;
-            const px = minX - Math.abs(dx), py = minY - Math.abs(dy);
-            if (px > 0 && py > 0) {
-              if (px < py) {
-                const s = dx >= 0 ? 1 : -1;
-                if (a !== dragged) a.x -= s * px * 0.5;
-                if (b !== dragged) b.x += s * px * 0.5;
-                const avg = (a.vx + b.vx) * 0.5;
-                if (a !== dragged) a.vx = avg - (b.vx - a.vx) * 0.28;
-                if (b !== dragged) b.vx = avg + (b.vx - a.vx) * 0.28;
-              } else {
-                const s = dy >= 0 ? 1 : -1;
-                if (a !== dragged) a.y -= s * py * 0.5;
-                if (b !== dragged) b.y += s * py * 0.5;
-                const rvy = b.vy - a.vy;
-                if (rvy * s < 0) {
-                  if (a !== dragged) a.vy += rvy * 0.46;
-                  if (b !== dragged) b.vy -= rvy * 0.46;
-                }
-              }
-            }
-          }
-        }
+        const p = toPit(e);
+        const b = it.b;
+        const c = Constraint.create({
+          pointA: p,
+          bodyB: b,
+          pointB: { x: p.x - b.position.x, y: p.y - b.position.y },
+          stiffness: 0.2,
+          damping: 0.1,
+          length: 0
+        });
+        Composite.add(engine.world, c);
+        grab = { id: e.pointerId, c, it, x: e.clientX, y: e.clientY, t: performance.now(), moved: false };
+        el.classList.add('is-grabbed');
+      });
 
-        for (const b of bodies) {
-          b.el.style.transform = `translate3d(${(b.x - b.w / 2).toFixed(1)}px, ${(b.y - b.h / 2).toFixed(1)}px, 0) rotate(${b.a.toFixed(3)}rad)`;
-        }
-        requestAnimationFrame(loop);
+      pit.addEventListener('pointermove', e => {
+        if (!grab || e.pointerId !== grab.id) return;
+        grab.c.pointA = toPit(e);
+        if (Math.hypot(e.clientX - grab.x, e.clientY - grab.y) > 8) grab.moved = true;
+      });
+
+      function ripple(p) {
+        items.forEach(({ b }) => {
+          const dx = b.position.x - p.x;
+          const dy = b.position.y - p.y;
+          const d = Math.hypot(dx, dy) || 1;
+          if (d > 340) return;
+          const k = 1 - d / 340;
+          Body.setVelocity(b, {
+            x: b.velocity.x + (dx / d) * 11.5 * k,
+            y: b.velocity.y + ((dy / d) * 11.5 - 7.5) * k
+          });
+          Body.setAngularVelocity(b, b.angularVelocity + (Math.random() - 0.5) * 0.24 * k);
+        });
       }
-      requestAnimationFrame(loop);
+
+      const release = e => {
+        if (tap && e.pointerId === tap.id) {
+          if (e.type === 'pointerup' && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 10 && performance.now() - tap.t < 400) {
+            ripple(toPit(e));
+          }
+          tap = null;
+        }
+        if (!grab || e.pointerId !== grab.id) return;
+        Composite.remove(engine.world, grab.c);
+        grab.it.el.classList.remove('is-grabbed');
+        if (!grab.moved && performance.now() - grab.t < 350) {
+          const b = grab.it.b;
+          Body.setVelocity(b, { x: (Math.random() - 0.5) * 6, y: -13.5 - Math.random() * 5 });
+          Body.setAngularVelocity(b, (Math.random() < 0.5 ? -1 : 1) * (0.14 + Math.random() * 0.14));
+        }
+        grab = null;
+      };
+      pit.addEventListener('pointerup', release);
+      pit.addEventListener('pointercancel', release);
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(entries => {
+          pitVisible = entries.some(en => en.isIntersecting);
+        }, { rootMargin: '120px' }).observe(pit);
+      }
+
+      let lastTick = performance.now();
+      function stepEngine(now) {
+        const dt = Math.min(16.6, now - lastTick);
+        lastTick = now;
+        if (pitVisible) {
+          Engine.update(engine, dt > 0 ? dt : 16.6);
+          for (let i = 0; i < items.length; i++) {
+            const it = items[i];
+            it.el.style.transform = `translate3d(${(it.b.position.x - it.r).toFixed(1)}px, ${(it.b.position.y - it.r).toFixed(1)}px, 0) rotate(${it.b.angle.toFixed(3)}rad)`;
+          }
+        }
+        requestAnimationFrame(stepEngine);
+      }
+      requestAnimationFrame(stepEngine);
     }
 
     if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(entries => {
-        if (entries.some(e => e.isIntersecting)) { startPit(); io.disconnect(); }
-      }, { rootMargin: '150px' });
-      io.observe(pit);
+      const startIO = new IntersectionObserver(entries => {
+        if (entries.some(e => e.isIntersecting)) {
+          startPhysics();
+          startIO.disconnect();
+        }
+      }, { rootMargin: '0px 0px -15% 0px' });
+      startIO.observe(pit);
     } else {
-      startPit();
+      startPhysics();
     }
   }
 
