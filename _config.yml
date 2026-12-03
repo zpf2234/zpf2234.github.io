@@ -6,7 +6,7 @@ author: boki
 language: zh-CN
 timezone: Asia/Shanghai
 
-url: https://zpf2234.github.io
+url: https://zpf2234.com
 root: /
 permalink: :year/:month/:day/:title/
 permalink_defaults:

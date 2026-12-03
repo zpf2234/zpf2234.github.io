@@ -10,7 +10,8 @@
     "clean": "hexo clean",
     "build": "hexo clean && hexo generate",
     "server": "hexo server",
-    "new:post": "node tools/new-post.cjs"
+    "new:post": "node tools/new-post.cjs",
+    "txt:md": "node tools/txt-to-md.cjs"
   },
   "dependencies": {
     "hexo": "^7.3.0",
