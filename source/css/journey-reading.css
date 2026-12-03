@@ -1,50 +1,50 @@
-/* Unified Architectural Pine × Warm Gallery Paper theme for all Anzhiyu inner pages. */
+/* Unified Periwinkle Paper (#EEF0FA) × Deep Indigo Ink (#0F1460) × Ultramarine (#2A30D8) for all inner pages */
 :root {
-  --boki-main: #0F5C4E;
-  --boki-link: #0F5C4E;
-  --boki-accent: #E8B87D;
-  --boki-paper: #F2F1EC;
-  --boki-card: #FAF9F5;
-  --boki-ink: #121B18;
-  --boki-muted: #5C6762;
-  --boki-rule: #DDD9CE;
+  --boki-main: #2A30D8;
+  --boki-link: #2A30D8;
+  --boki-accent: #FFC4D6;
+  --boki-paper: #EEF0FA;
+  --boki-card: #F8F9FE;
+  --boki-ink: #0F1460;
+  --boki-muted: #4A5096;
+  --boki-rule: rgba(15, 20, 96, 0.14);
 
-  --anzhiyu-main: #0F5C4E;
-  --anzhiyu-theme: #0F5C4E;
-  --anzhiyu-main-op: rgba(15, 92, 78, 0.12);
-  --anzhiyu-main-op-deep: rgba(15, 92, 78, 0.24);
-  --anzhiyu-theme-op: rgba(15, 92, 78, 0.12);
-  --anzhiyu-theme-op-deep: rgba(15, 92, 78, 0.24);
+  --anzhiyu-main: #2A30D8;
+  --anzhiyu-theme: #2A30D8;
+  --anzhiyu-main-op: rgba(42, 48, 216, 0.12);
+  --anzhiyu-main-op-deep: rgba(42, 48, 216, 0.24);
+  --anzhiyu-theme-op: rgba(42, 48, 216, 0.12);
+  --anzhiyu-theme-op-deep: rgba(42, 48, 216, 0.24);
 }
 
 html[data-theme="light"] {
-  --anzhiyu-background: #F2F1EC;
-  --anzhiyu-card-bg: #FAF9F5;
-  --anzhiyu-card-bg-op: rgba(250, 249, 245, 0.92);
-  --anzhiyu-fontcolor: #121B18;
-  --anzhiyu-secondtext: #5C6762;
-  --anzhiyu-card-border: #DDD9CE;
-  --anzhiyu-secondbg: #ECEAE2;
-  --anzhiyu-maskbg: rgba(242, 241, 236, 0.88);
-  --anzhiyu-hovertext: #0F5C4E;
+  --anzhiyu-background: #EEF0FA;
+  --anzhiyu-card-bg: #F8F9FE;
+  --anzhiyu-card-bg-op: rgba(248, 249, 254, 0.92);
+  --anzhiyu-fontcolor: #0F1460;
+  --anzhiyu-secondtext: #4A5096;
+  --anzhiyu-card-border: rgba(15, 20, 96, 0.14);
+  --anzhiyu-secondbg: #E3E6F6;
+  --anzhiyu-maskbg: rgba(238, 240, 250, 0.88);
+  --anzhiyu-hovertext: #2A30D8;
 }
 
 html[data-theme="dark"] {
-  --boki-main: #E8B87D;
-  --boki-link: #E8B87D;
-  --anzhiyu-main: #E8B87D;
-  --anzhiyu-theme: #E8B87D;
-  --anzhiyu-main-op: rgba(232, 184, 125, 0.16);
-  --anzhiyu-main-op-deep: rgba(232, 184, 125, 0.28);
-  --anzhiyu-theme-op: rgba(232, 184, 125, 0.16);
-  --anzhiyu-background: #0B1F1B;
-  --anzhiyu-card-bg: #112722;
-  --anzhiyu-card-bg-op: rgba(17, 39, 34, 0.92);
-  --anzhiyu-fontcolor: #F0EFEA;
-  --anzhiyu-secondtext: #9DB0A8;
-  --anzhiyu-card-border: rgba(242, 240, 232, 0.14);
-  --anzhiyu-secondbg: #17322C;
-  --anzhiyu-hovertext: #E8B87D;
+  --boki-main: #FFC4D6;
+  --boki-link: #FFC4D6;
+  --anzhiyu-main: #FFC4D6;
+  --anzhiyu-theme: #FFC4D6;
+  --anzhiyu-main-op: rgba(255, 196, 214, 0.16);
+  --anzhiyu-main-op-deep: rgba(255, 196, 214, 0.28);
+  --anzhiyu-theme-op: rgba(255, 196, 214, 0.16);
+  --anzhiyu-background: #141975;
+  --anzhiyu-card-bg: #1B2194;
+  --anzhiyu-card-bg-op: rgba(27, 33, 148, 0.92);
+  --anzhiyu-fontcolor: #F4F5FF;
+  --anzhiyu-secondtext: #AEB3FF;
+  --anzhiyu-card-border: rgba(244, 245, 255, 0.16);
+  --anzhiyu-secondbg: #232AB0;
+  --anzhiyu-hovertext: #FFC4D6;
 }
 
 body {
@@ -52,10 +52,10 @@ body {
   color: var(--anzhiyu-fontcolor) !important;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
 }
+::selection { background: #FFC4D6; color: #0F1460; }
 
-/* Crisp Editorial Header & Brand (fixes washed-out logo and sticky back-to-top contrast) */
 #page-header #nav {
-  background: color-mix(in srgb, var(--anzhiyu-card-bg) 90%, transparent) !important;
+  background: color-mix(in srgb, var(--anzhiyu-card-bg) 88%, transparent) !important;
   border-bottom: 1px solid var(--anzhiyu-card-border) !important;
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
@@ -73,7 +73,7 @@ body {
 #nav #site-name .boki-brand-mark {
   font-family: Georgia, "Noto Serif SC", serif;
   font-style: italic;
-  font-weight: 600;
+  font-weight: 500;
   margin-right: 4px;
 }
 #nav #menus .menus_item > .site-page,
@@ -90,7 +90,6 @@ body {
   color: var(--anzhiyu-main) !important;
 }
 
-/* Clean Top Theme Toggle Button */
 #page-header #nav #nav-right > #boki-theme-toggle-wrap {
   display: inline-flex;
   align-items: center;
@@ -108,28 +107,20 @@ body {
   cursor: pointer;
   font-size: 13px;
   line-height: 1;
-  transition: border-color 0.2s ease, transform 0.2s ease;
 }
-#boki-theme-toggle:hover {
-  border-color: var(--anzhiyu-main);
-  transform: translateY(-1px);
-}
+#boki-theme-toggle:hover { border-color: var(--anzhiyu-main); }
 #page-header #nav #nav-right > #randomPost_button { display: none !important; }
 
-/* Article & Page Banner — High-Contrast Paper/Pine Overlay */
+/* Article & Page Banner — Ultramarine / Paper Editorial Contrast */
 #page-header.post-bg,
 #page-header.not-home-page {
-  background-color: var(--anzhiyu-secondbg) !important;
+  background-color: #2A30D8 !important;
 }
 #page-header.post-bg::before,
 #page-header.not-home-page::before {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--anzhiyu-background) 88%, transparent) 0%,
-    color-mix(in srgb, var(--anzhiyu-background) 96%, transparent) 100%
-  ) !important;
+  background: linear-gradient(180deg, rgba(42, 48, 216, 0.88), rgba(27, 31, 166, 0.94)) !important;
 }
-#page-header #post-top-bg { opacity: 0.14 !important; }
+#page-header #post-top-bg { opacity: 0.16 !important; }
 #page-header #post-info,
 #page-header #post-info .post-title,
 #page-header #post-info #post-meta,
@@ -138,24 +129,22 @@ body {
 #page-header #post-info time,
 #page-header #post-info i,
 #page-header #page-site-info #site-title {
-  color: var(--anzhiyu-fontcolor) !important;
+  color: #F4F5FF !important;
   text-shadow: none !important;
 }
 #page-header #post-info .post-title {
-  font-family: Georgia, "Noto Serif SC", "Songti SC", serif !important;
+  font-family: "Noto Serif SC", "Songti SC", Georgia, serif !important;
   font-weight: 500 !important;
-  letter-spacing: -0.02em;
 }
 #page-header #post-info .post-meta-original,
 #page-header #post-info .post-meta-categories a,
 #page-header #post-info .post-meta__tags {
-  background: var(--anzhiyu-secondbg) !important;
-  color: var(--anzhiyu-fontcolor) !important;
-  border: 1px solid var(--anzhiyu-card-border) !important;
+  background: rgba(244, 245, 255, 0.14) !important;
+  color: #F4F5FF !important;
+  border: 1px solid rgba(244, 245, 255, 0.28) !important;
   border-radius: 999px !important;
 }
 
-/* Cards, Sidebar & Reading Surface */
 #post,
 #page,
 .article-sort,
@@ -167,10 +156,10 @@ body {
   box-shadow: none !important;
 }
 
-/* Calm Sidebar Author Card (replaces loud green gradient card) */
 #aside-content .card-info {
-  background: var(--anzhiyu-card-bg) !important;
-  color: var(--anzhiyu-fontcolor) !important;
+  background: #2A30D8 !important;
+  color: #F4F5FF !important;
+  border-color: transparent !important;
 }
 #aside-content .card-info::before { display: none !important; }
 #aside-content .card-info .author-info__name,
@@ -179,73 +168,48 @@ body {
 #aside-content .card-info .card-info-data .headline,
 #aside-content .card-info .card-info-data .length-num,
 #aside-content .card-info .author-info__top-group {
-  color: var(--anzhiyu-fontcolor) !important;
-  -webkit-text-fill-color: var(--anzhiyu-fontcolor) !important;
+  color: #F4F5FF !important;
+  -webkit-text-fill-color: #F4F5FF !important;
   background: none !important;
 }
 #aside-content .card-info .author-info__description,
 #aside-content .card-info .card-info-data .headline {
-  color: var(--anzhiyu-secondtext) !important;
-  -webkit-text-fill-color: var(--anzhiyu-secondtext) !important;
+  color: #AEB3FF !important;
+  -webkit-text-fill-color: #AEB3FF !important;
 }
 #aside-content .card-info #card-info-btn {
-  background: var(--anzhiyu-fontcolor) !important;
-  color: var(--anzhiyu-background) !important;
+  background: #FFC4D6 !important;
+  color: #0F1460 !important;
   border-radius: 999px !important;
 }
 
-/* Hide Anzhiyu promotional banner / unused clutter */
 #aside-content .card-weixin,
 #home_top,
 .banners-title { display: none !important; }
 
-/* Article Typography */
-#post,
-#article-container {
+#post, #article-container {
   font-size: 16.5px;
   line-height: 1.9;
   color: var(--anzhiyu-fontcolor);
 }
-#article-container h1,
-#article-container h2,
-#article-container h3 {
-  font-family: Georgia, "Noto Serif SC", "Songti SC", serif;
+#article-container h1, #article-container h2, #article-container h3 {
+  font-family: "Noto Serif SC", "Songti SC", Georgia, serif;
   font-weight: 500;
   color: var(--anzhiyu-fontcolor);
 }
-#article-container h2 {
-  border-left: 3px solid var(--anzhiyu-main);
-  padding-left: 12px;
-}
-#article-container a:not(.headerlink) {
-  color: var(--boki-link);
-  border-bottom: 1px solid color-mix(in srgb, var(--boki-link) 35%, transparent);
-}
-#article-container blockquote {
-  border-left: 3px solid var(--anzhiyu-main);
-  background: var(--anzhiyu-secondbg);
-  color: var(--anzhiyu-secondtext);
-}
+#article-container h2 { border-left: 3px solid var(--anzhiyu-main); padding-left: 12px; }
+#article-container a:not(.headerlink) { color: var(--boki-link); }
+#article-container blockquote { border-left: 3px solid var(--anzhiyu-main); background: var(--anzhiyu-secondbg); color: var(--anzhiyu-secondtext); }
 
-/* Footer & Pagination */
-#footer,
-#footer-bar {
+#footer, #footer-bar {
   background: var(--anzhiyu-background) !important;
   color: var(--anzhiyu-secondtext) !important;
   border-top: 1px solid var(--anzhiyu-card-border);
 }
-#footer a,
-#footer-bar a { color: var(--anzhiyu-secondtext) !important; }
-#footer a:hover,
-#footer-bar a:hover { color: var(--anzhiyu-fontcolor) !important; }
-#pagination .page-number.current {
-  background: var(--anzhiyu-fontcolor) !important;
-  color: var(--anzhiyu-background) !important;
-}
+#footer a, #footer-bar a { color: var(--anzhiyu-secondtext) !important; }
+#pagination .page-number.current { background: #2A30D8 !important; color: #F4F5FF !important; }
 
-@media (max-width: 760px) {
-  #post, #article-container { font-size: 15.5px; line-height: 1.85; }
-}
+@media (max-width: 760px) { #post, #article-container { font-size: 15.5px; line-height: 1.85; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto !important; }
   *, *::before, *::after { animation: none !important; transition: none !important; }

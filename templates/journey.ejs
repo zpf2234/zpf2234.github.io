@@ -1,364 +1,411 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0B1F1B">
-  <title><%= blog.title %> — 把想法写成工具</title>
+  <meta name="theme-color" content="#2A30D8">
+  <title>boki — 把想法写成工具</title>
   <meta name="description" content="<%= blog.description %>">
   <meta name="author" content="<%= blog.author || 'boki' %>">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="<%= blog.title %>">
-  <meta property="og:title" content="<%= blog.title %> — 把想法写成工具">
+  <meta property="og:title" content="boki — 把想法写成工具">
   <meta property="og:description" content="<%= blog.description %>">
   <meta property="og:url" content="<%= blog.url %>/">
   <meta property="og:image" content="<%= blog.url %>/img/journal-cover.svg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="<%= blog.title %> — 把想法写成工具">
+  <meta name="twitter:title" content="boki — 把想法写成工具">
   <meta name="twitter:description" content="<%= blog.description %>">
   <meta name="twitter:image" content="<%= blog.url %>/img/journal-cover.svg">
   <link rel="alternate" type="application/atom+xml" title="<%= blog.title %> Atom Feed" href="/atom.xml">
   <link rel="canonical" href="<%= blog.url %>/">
   <link rel="icon" href="/img/boki-mark.svg" type="image/svg+xml">
-  <script>
-    (function(){try{var r=localStorage.getItem('theme');if(r){var d=JSON.parse(r);if((!d.expiry||Date.now()<=d.expiry)&&d.value==='dark'){document.documentElement.setAttribute('data-theme','dark');}}}catch(e){}}());
-  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:ital,wght@0,300..500;1,300..500&family=Noto+Serif+SC:wght@400;500&display=swap">
   <link rel="stylesheet" href="/css/boki-studio.css">
   <link rel="stylesheet" href="/css/md-studio.css">
-  <script defer src="/js/disc-stage.js"></script>
+  <script defer src="/js/particle-stage.js"></script>
   <script defer src="/js/boki-kinetic.js"></script>
   <script defer src="/js/txt-to-md.js"></script>
   <script defer src="/js/md-studio.js"></script>
 </head>
 <body class="boki-home">
-  <!-- Architectural Opening Curtain -->
-  <div class="intro-curtain" id="intro-curtain" role="presentation">
-    <div class="intro-top">
-      <span>BOKI STUDIO</span>
-      <span>ZPF2234.COM / SHANGHAI</span>
+  <!-- Full-Viewport Ultramarine Preloader Curtain -->
+  <div id="loader" role="presentation">
+    <div class="loader-top">
+      <span>BOKI // ZPF2234.COM</span>
+      <span>SHANGHAI · <%= year %></span>
     </div>
-    <div class="intro-bottom">
-      <p class="intro-caption">把想法写成工具，把日常记成随记。</p>
-      <div class="intro-counter" id="intro-counter">00</div>
+    <div class="loader-bottom">
+      <p class="loader-note">把想法写成工具，也把日常记成随记。</p>
+      <div id="loader-counter">00</div>
     </div>
-    <div class="intro-bar"><div class="intro-bar-fill" id="intro-bar-fill"></div></div>
+    <div class="loader-bar"><div id="loader-bar-fill"></div></div>
   </div>
 
-  <!-- Custom Optical Cursor (Fine Pointer Desktop Only) -->
+  <!-- Fixed Interactive Particle Starfield & Wordmark Canvas -->
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <!-- Context-Aware Orbital Lens Cursor -->
   <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
-  <div class="cursor-ring" id="cursor-ring" aria-hidden="true"><span id="cursor-label"></span></div>
+  <div class="cursor-ring" id="cursor-ring" aria-hidden="true">
+    <span class="cursor-cross">+</span>
+    <svg class="cursor-lens-svg" viewBox="0 0 100 100">
+      <defs><path id="cursor-circle" d="M 50,50 m -38,0 a 38,38 0 1,1 76,0 a 38,38 0 1,1 -76,0"/></defs>
+      <text fill="#F4F5FF" font-size="8.2" letter-spacing="2.2"><textPath href="#cursor-circle" id="cursor-orbit-text">查看详情 · VIEW PROJECT · </textPath></text>
+    </svg>
+  </div>
 
   <!-- SVG Icon Sprite -->
   <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
-    <symbol id="icon-markdown" viewBox="0 0 24 24"><path d="M4 5h10l6 6v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/><path d="M14 5v6h6M7 15v-4l2 2.2L11 11v4m4-4v4m0 0-1.5-1.5M15 15l1.5-1.5"/></symbol>
     <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6"/></symbol>
     <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 4v12m-5-5 5 5 5-5M4 19h16"/></symbol>
     <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
-    <symbol id="icon-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></symbol>
-    <symbol id="icon-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
   </defs></svg>
 
-  <a class="skip-link" href="#index">跳到文章索引</a>
+  <a class="skip-link" href="#index">跳到作品与随记目录</a>
 
-  <!-- Minimal Centered Gallery Navigation -->
-  <header class="site-nav" id="site-nav">
-    <a class="nav-brand" href="#top" aria-label="boki 首页">
-      <span class="nav-brand-serif">boki</span>
-      <span class="nav-brand-domain">/ zpf2234.com</span>
-    </a>
-
-    <nav class="nav-center" aria-label="主导航">
-      <a class="roll-link" href="#top" data-text="展厅"><span>展厅</span></a>
-      <a class="roll-link" href="#index" data-text="随记"><span>随记</span></a>
-      <a class="roll-link" href="#tools" data-text="工具"><span>工具</span></a>
-      <button type="button" class="roll-link nav-md-btn" data-open-md-studio data-cursor="md" data-text="写 MD"><span>写 MD</span></button>
-      <a class="roll-link" href="/about/" data-text="关于"><span>关于</span></a>
-      <a class="roll-link" href="/link/" data-text="友链"><span>友链</span></a>
-    </nav>
-
+  <!-- Fixed Minimal Top Navigation -->
+  <header id="nav">
+    <a class="nav-logo" href="#top" aria-label="boki 首页">boki.</a>
     <div class="nav-right">
-      <button type="button" class="nav-icon-btn" id="theme-toggle" aria-pressed="false" title="切换明暗主题 (T)">
-        <svg class="ui-icon" aria-hidden="true"><use href="#icon-theme"/></svg>
-      </button>
-      <button type="button" class="audio-btn" id="audio-toggle" aria-pressed="false" title="播放或暂停背景音乐：螺旋 (Space)">
+      <nav class="nav-links" aria-label="主导航">
+        <a class="roll" href="#about" data-text="关于"><span>关于</span></a>
+        <a class="roll" href="#work" data-text="作品"><span>作品</span></a>
+        <a class="roll" href="#index" data-text="随记"><span>随记</span></a>
+        <button type="button" class="roll roll-md" data-open-md-studio data-cursor="md" data-text="写 MD"><span>写 MD</span></button>
+      </nav>
+      <button type="button" id="musicToggle" aria-pressed="false" title="播放或暂停背景音乐：螺旋 — 9Lana">
         <span class="audio-bars" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="sr-only" id="audio-label">播放 · 螺旋</span>
+        <span class="sr-only">背景音乐开关</span>
       </button>
     </div>
   </header>
 
-  <main id="top">
-    <!-- ACT 01: Interactive 3D Optical Disc Gallery Stage (100svh) -->
-    <section class="disc-hero" aria-label="3D 光盘展厅">
-      <div class="hero-top-meta">
-        <a class="hero-back-link" href="#index">↓ ALL NOTES &amp; TOOLS</a>
-        <span class="hero-status-pill"><i class="status-dot" aria-hidden="true"></i>ONLINE · <%= count %> POSTS</span>
+  <%
+    const projectItems = [
+      {
+        code: '01',
+        title: 'TXT 自动转 Markdown 工作台',
+        subtitle: 'Local TXT → Markdown & Hexo Studio',
+        category: '工具',
+        stack: 'JavaScript · Local · UTF-8/GBK',
+        date: '2026',
+        cover: '/img/covers/light-closeup.jpg',
+        glyph: 'MD',
+        action: 'md',
+        actionLabel: '立即打开写 MD 工作台',
+        summary: '写完纯文本或把本地 .txt 文件直接拖进浏览器，自动识别中文章节标题、无序/有序/待办列表、引用块、代码块、表格与链接；勾选即可附带本博客的 Hexo Front-Matter，零上传、一键复制或下载 .md。',
+        specs: [
+          ['类型', '内置前端效率工具'],
+          ['编码支持', 'UTF-8 / GB18030 (Windows 记事本)'],
+          ['隐私策略', '100% 浏览器本地转换'],
+          ['快捷键', '站点任意位置按 M 键呼出']
+        ]
+      },
+      {
+        code: '02',
+        title: '2234 建模与论文工坊',
+        subtitle: 'CUMCM Desktop Workbench',
+        category: '桌面端',
+        stack: 'Electron · DeepSeek Harness · LaTeX',
+        date: '2026',
+        cover: '/img/covers/red-scene.jpg',
+        glyph: '2234',
+        url: 'https://github.com/zpf2234',
+        external: true,
+        actionLabel: '前往 GitHub 查看',
+        summary: '面向全国大学生数学建模竞赛的一体化本地桌面工作台：集成数据体检、多候选模型求解、证据链防篡改审计、国赛单文件 LaTeX 编译与基于 50 篇国奖摘要结构的摘要优化。',
+        specs: [
+          ['架构', 'Electron 33 · Node 22 · SQLite'],
+          ['Agent 后端', 'DeepSeek Harness / Antigravity CLI'],
+          ['排版引擎', 'TinyTeX (XeLaTeX) · Pandoc'],
+          ['状态', '67/67 自动化测试通过']
+        ]
+      },
+      {
+        code: '03',
+        title: 'zpf2234.com 个人站',
+        subtitle: 'Kinetic Editorial Blog & Playground',
+        category: '建站',
+        stack: 'Hexo · Canvas · CSS 3D · Physics',
+        date: '2026',
+        cover: '/img/orihime-main.jpg',
+        glyph: 'b.',
+        url: '/notes/',
+        actionLabel: '浏览全部笔记分页',
+        secondaryUrl: '/about/',
+        secondaryLabel: '关于本站',
+        summary: '用 Hexo 静态生成 + 原生 Canvas 粒子字标、3D 空间走廊、滚动极性切换、物理标签池与内置 MD 写作工具搭起来的个人小站。',
+        specs: [
+          ['域名', 'https://zpf2234.com'],
+          ['部署', 'GitHub Actions · 自动 HTTPS'],
+          ['当前归档', count + ' 篇随记 · ' + (totalChars / 1000).toFixed(1) + 'k 字'],
+          ['音乐', '螺旋 — 9Lana (Acoustic)']
+        ]
+      }
+    ];
+
+    const postDetailItems = posts.map(function (p, i) {
+      return {
+        code: String(projectItems.length + i + 1).padStart(2, '0'),
+        title: p.title,
+        subtitle: p.dateFull + ' · ' + p.category,
+        category: p.category,
+        stack: (p.tags && p.tags.length ? p.tags.join(' · ') : p.category),
+        date: p.dateFull,
+        cover: ['/img/orihime-flowers.jpg', '/img/covers/light-closeup.jpg', '/img/orihime-main.jpg', '/img/covers/red-scene.jpg'][i % 4],
+        glyph: '0' + (i + 1),
+        url: p.url,
+        actionLabel: '阅读全文 →',
+        summary: p.excerpt,
+        specs: [
+          ['发布日期', p.dateFull],
+          ['分类', p.category],
+          ['预计阅读', p.readMinutes + ' 分钟'],
+          ['标签', (p.tags && p.tags.length ? p.tags.join(' / ') : '随记')]
+        ]
+      };
+    });
+
+    const allItems = projectItems.concat(postDetailItems);
+    const corridorItems = allItems.slice(0, 6);
+    const catCountMap = new Map();
+    allItems.forEach(function (it) { catCountMap.set(it.category, (catCountMap.get(it.category) || 0) + 1); });
+    const allCats = [...catCountMap.entries()];
+  %>
+
+  <main>
+    <!-- ACT 1: 100vh Interactive Particle Wordmark Hero + Falling Petals -->
+    <section id="top" aria-label="首屏">
+      <div class="hero-petals" aria-hidden="true">
+        <span class="hero-petal" style="--x:7%;--w:14px;--dur:14s;--del:-2s;--drift:55px;--op:.75"></span>
+        <span class="hero-petal" style="--x:15%;--w:18px;--dur:17s;--del:-7s;--drift:-48px;--op:.82"></span>
+        <span class="hero-petal" style="--x:23%;--w:12px;--dur:13s;--del:-4s;--drift:40px;--op:.65"></span>
+        <span class="hero-petal" style="--x:32%;--w:16px;--dur:16s;--del:-11s;--drift:64px;--op:.85"></span>
+        <span class="hero-petal" style="--x:41%;--w:13px;--dur:15s;--del:-6s;--drift:-52px;--op:.7"></span>
+        <span class="hero-petal" style="--x:52%;--w:17px;--dur:18s;--del:-13s;--drift:58px;--op:.8"></span>
+        <span class="hero-petal" style="--x:61%;--w:14px;--dur:14.5s;--del:-3s;--drift:-44px;--op:.76"></span>
+        <span class="hero-petal" style="--x:70%;--w:19px;--dur:16.5s;--del:-9s;--drift:50px;--op:.86"></span>
+        <span class="hero-petal" style="--x:78%;--w:13px;--dur:13.5s;--del:-5s;--drift:-60px;--op:.68"></span>
+        <span class="hero-petal" style="--x:86%;--w:16px;--dur:15.5s;--del:-12s;--drift:42px;--op:.8"></span>
+        <span class="hero-petal" style="--x:93%;--w:15px;--dur:14.8s;--del:-8s;--drift:-36px;--op:.74"></span>
+        <span class="hero-petal" style="--x:28%;--w:11px;--dur:19s;--del:-15s;--drift:70px;--op:.58"></span>
+        <span class="hero-petal" style="--x:66%;--w:12px;--dur:17.5s;--del:-1s;--drift:-56px;--op:.62"></span>
+        <span class="hero-petal" style="--x:82%;--w:14px;--dur:16s;--del:-10s;--drift:48px;--op:.72"></span>
       </div>
 
-      <div class="disc-grid">
-        <!-- Left: Real-Time WebGL 3D Optical Disc -->
-        <div class="disc-visual-col">
-          <div class="disc-canvas-wrap">
-            <canvas id="disc-canvas" data-cursor="spin" aria-label="可拖拽旋转的 3D 光学 CD 光盘"></canvas>
-            <div class="disc-floor-shadow" aria-hidden="true"></div>
-          </div>
-          <div class="disc-controls-bar">
-            <button type="button" class="disc-arrow" id="disc-prev" aria-label="上一张光盘">←</button>
-            <div class="disc-switcher" role="tablist" aria-label="选择光盘章节">
-              <button type="button" role="tab" data-disc-index="0" aria-selected="true">01</button>
-              <button type="button" role="tab" data-disc-index="1" aria-selected="false">02</button>
-              <button type="button" role="tab" data-disc-index="2" aria-selected="false">03</button>
-              <button type="button" role="tab" data-disc-index="3" aria-selected="false">04</button>
-              <button type="button" role="tab" data-disc-index="4" aria-selected="false">05</button>
-            </div>
-            <button type="button" class="disc-arrow" id="disc-next" aria-label="下一张光盘">→</button>
-          </div>
-        </div>
-
-        <!-- Right: Swiss Editorial Liner Notes Spec Panel -->
-        <div class="disc-info-col">
-          <!-- DISC 01: INDEX -->
-          <div class="disc-spec-panel is-active" data-panel="0">
-            <p class="spec-eyebrow">DISC 01 / 05 — ZPF2234.COM</p>
-            <h1 class="spec-title">boki 的技术站</h1>
-            <p class="spec-lead">平时写前端、折腾 AI 与效率工具，也把看番和日常里不想忘掉的小事留在这里。</p>
-            <dl class="spec-table">
-              <div class="spec-row"><dt>DOMAIN</dt><dd>zpf2234.com</dd></div>
-              <div class="spec-row"><dt>ARCHIVE</dt><dd><%= count %> 篇随记 · <%= (totalChars / 1000).toFixed(1) %>k 字</dd></div>
-              <div class="spec-row"><dt>TOOLKIT</dt><dd>TXT → MD 本地工作台</dd></div>
-              <div class="spec-row"><dt>SOUNDTRACK</dt><dd>螺旋 — 9Lana (Acoustic)</dd></div>
-            </dl>
-            <div class="spec-actions">
-              <a class="spec-btn spec-btn-solid" href="#index" data-cursor="read"><span>浏览随记</span><svg class="ui-icon" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg></a>
-              <button type="button" class="spec-btn" data-open-md-studio data-cursor="md"><span>打开写 MD</span><kbd>M</kbd></button>
-            </div>
-          </div>
-
-          <!-- DISC 02: NOTES -->
-          <div class="disc-spec-panel" data-panel="1" hidden>
-            <p class="spec-eyebrow">DISC 02 / 05 — JOURNAL</p>
-            <h2 class="spec-title">最新随记</h2>
-            <p class="spec-lead">技术折腾、建站踩坑与偶尔的看番笔记，按时间慢慢攒着。</p>
-            <dl class="spec-table spec-table-links">
-              <% posts.slice(0, 4).forEach(function (post) { %>
-              <a class="spec-row spec-row-link" href="<%= post.url %>" data-cursor="read">
-                <dt><%= post.dateFull %></dt>
-                <dd><%= post.title %></dd>
-              </a>
-              <% }); %>
-            </dl>
-            <div class="spec-actions">
-              <a class="spec-btn spec-btn-solid" href="/notes/" data-cursor="read"><span>进入全部笔记</span><svg class="ui-icon" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg></a>
-              <a class="spec-btn" href="/archives/"><span>按年份归档</span></a>
-            </div>
-          </div>
-
-          <!-- DISC 03: TXT -> MD STUDIO -->
-          <div class="disc-spec-panel" data-panel="2" hidden>
-            <p class="spec-eyebrow">DISC 03 / 05 — TOOLKIT</p>
-            <h2 class="spec-title">自动写 MD</h2>
-            <p class="spec-lead">写纯文本或直接拖入本地 .txt，实时识别章节标题、列表、代码块与表格，一键生成标准 .md 或 Hexo 博文。</p>
-            <dl class="spec-table">
-              <div class="spec-row"><dt>INPUT</dt><dd>.txt 拖拽导入 · UTF-8 / GBK 自动识别</dd></div>
-              <div class="spec-row"><dt>OUTPUT</dt><dd>纯 Markdown / Hexo Front-Matter</dd></div>
-              <div class="spec-row"><dt>PRIVACY</dt><dd>100% 浏览器本地转换，零上传</dd></div>
-              <div class="spec-row"><dt>SHORTCUT</dt><dd>任意位置按 M 键立即呼出</dd></div>
-            </dl>
-            <div class="spec-actions">
-              <button type="button" class="spec-btn spec-btn-solid" data-open-md-studio data-cursor="md"><span>启动 TXT → MD 工作台</span><svg class="ui-icon" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg></button>
-            </div>
-          </div>
-
-          <!-- DISC 04: 2234 PROJECT -->
-          <div class="disc-spec-panel" data-panel="3" hidden>
-            <p class="spec-eyebrow">DISC 04 / 05 — PROJECT</p>
-            <h2 class="spec-title">2234 工坊</h2>
-            <p class="spec-lead">国赛数学建模求解与单文件 LaTeX 论文工作台，打通数据体检、多候选建模、证据审计与摘要优化。</p>
-            <dl class="spec-table">
-              <div class="spec-row"><dt>RUNTIME</dt><dd>Electron · DeepSeek Harness · Python</dd></div>
-              <div class="spec-row"><dt>TYPESET</dt><dd>TinyTeX · Pandoc · 单文件总稿</dd></div>
-              <div class="spec-row"><dt>YEAR</dt><dd>2026</dd></div>
-              <div class="spec-row"><dt>REPO</dt><dd>github.com/zpf2234</dd></div>
-            </dl>
-            <div class="spec-actions">
-              <a class="spec-btn spec-btn-solid" href="https://github.com/zpf2234" target="_blank" rel="noopener noreferrer" data-cursor="action"><span>访问 GitHub</span><svg class="ui-icon" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg></a>
-              <a class="spec-btn" href="#tools"><span>查看项目卡片</span></a>
-            </div>
-          </div>
-
-          <!-- DISC 05: ABOUT -->
-          <div class="disc-spec-panel" data-panel="4" hidden>
-            <p class="spec-eyebrow">DISC 05 / 05 — PROFILE</p>
-            <h2 class="spec-title">关于 boki</h2>
-            <p class="spec-lead">写代码，做趁手的小工具，也留一点时间给喜欢的番剧和音乐。</p>
-            <dl class="spec-table">
-              <div class="spec-row"><dt>AUTHOR</dt><dd>boki (zpf2234)</dd></div>
-              <div class="spec-row"><dt>FOCUS</dt><dd>前端交互 · AI 工作流 · 独立建站</dd></div>
-              <div class="spec-row"><dt>FAVORITES</dt><dd>BLEACH · 9Lana · 极简工具</dd></div>
-              <div class="spec-row"><dt>LOCATION</dt><dd>Shanghai, UTC+8</dd></div>
-            </dl>
-            <div class="spec-actions">
-              <a class="spec-btn spec-btn-solid" href="/about/" data-cursor="read"><span>多认识我一点</span><svg class="ui-icon" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg></a>
-              <a class="spec-btn" href="/link/"><span>友链串门</span></a>
-            </div>
-          </div>
-        </div>
+      <div class="hero-subtitle-center">
+        <p class="hero-kicker">把想法写成工具，把日常留给时间</p>
+        <button type="button" class="hero-quick-cta" data-open-md-studio data-cursor="md">
+          <span>TXT 自动写 MD</span><span>→</span>
+        </button>
       </div>
 
-      <!-- 3-Column Editorial Hero Footer Bar -->
-      <div class="hero-foot-bar">
-        <span class="hero-foot-left">拖拽光盘旋转 · 切换 01—05 浏览章节</span>
-        <div class="scroll-cue" aria-hidden="true"><span class="scroll-cue-line"></span></div>
-        <div class="hero-foot-right">
-          <span class="mono-dim" id="disc-counter">01 / 05</span>
-          <span class="clock-sep" aria-hidden="true">·</span>
-          <span>SHANGHAI <em class="live-clock" id="live-clock">--:--</em></span>
+      <div class="hero-bottom">
+        <div class="hero-role">
+          <strong>boki · zpf2234.com</strong>
+          前端交互、AI 工作流与独立工具折腾记录
+        </div>
+        <div class="hero-cue" aria-hidden="true"><i></i></div>
+        <div class="hero-clock-wrap">
+          <span>SHANGHAI</span>
+          <span id="live-clock">--:--</span>
         </div>
       </div>
     </section>
 
-    <!-- ACT 02: Deep Pine Architectural Kinetic Marquee -->
-    <section class="marquee-band" aria-hidden="true">
+    <!-- ACT 2: About Manifesto -->
+    <section class="about" id="about" aria-labelledby="about-heading">
+      <p class="about-kicker">ABOUT // BOKI</p>
+      <h1 class="about-statement" id="about-heading">
+        写代码，做<em>趁手的小工具</em>，也留一点地方给想记住的画面与随记。
+      </h1>
+      <div class="about-cols">
+        <p>这里是 boki 的个人小站。平时喜欢琢磨前端体验、把重复流程做成顺手的桌面或网页工具——比如随手写一段纯文本就能排版的 TXT→MD 工作台，还有给数学建模准备的 2234 工坊。</p>
+        <p>除了代码与折腾记录，也放一些看番、听歌和生活里偶然想记下来的片段。慢慢写，不急着凑热闹，只保留自己愿意回头再看的东西。</p>
+      </div>
+    </section>
+
+    <!-- ACT 3: Dual-Track Kinetic Marquee -->
+    <section class="marquee" aria-hidden="true">
       <div class="marquee-row">
         <div class="marquee-track">
-          <span>把想法写成工具</span><i class="star-mark">✦</i>
-          <span class="is-outline">ZPF2234.COM</span><i class="star-mark">✦</i>
-          <span>前端与 AI 折腾</span><i class="star-mark">✦</i>
-          <span class="is-outline">TXT TO MARKDOWN</span><i class="star-mark">✦</i>
-          <span>把想法写成工具</span><i class="star-mark">✦</i>
-          <span class="is-outline">ZPF2234.COM</span><i class="star-mark">✦</i>
-          <span>前端与 AI 折腾</span><i class="star-mark">✦</i>
-          <span class="is-outline">TXT TO MARKDOWN</span><i class="star-mark">✦</i>
+          <span>把想法写成工具</span><i class="marquee-star">✦</i>
+          <span class="outline">BOKI STUDIO</span><i class="marquee-star">✦</i>
+          <span>前端 · AI · 建站</span><i class="marquee-star">✦</i>
+          <span class="outline">ZPF2234.COM</span><i class="marquee-star">✦</i>
+          <span>把想法写成工具</span><i class="marquee-star">✦</i>
+          <span class="outline">BOKI STUDIO</span><i class="marquee-star">✦</i>
+          <span>前端 · AI · 建站</span><i class="marquee-star">✦</i>
+          <span class="outline">ZPF2234.COM</span><i class="marquee-star">✦</i>
         </div>
       </div>
       <div class="marquee-row">
-        <div class="marquee-track marquee-track-reverse">
-          <span class="is-outline">2234 WORKBENCH</span><i class="star-mark">✦</i>
-          <span>慢慢写，慢慢生长</span><i class="star-mark">✦</i>
-          <span class="is-outline">OPTICAL JOURNAL</span><i class="star-mark">✦</i>
-          <span>代码 · 随记 · 音乐</span><i class="star-mark">✦</i>
-          <span class="is-outline">2234 WORKBENCH</span><i class="star-mark">✦</i>
-          <span>慢慢写，慢慢生长</span><i class="star-mark">✦</i>
-          <span class="is-outline">OPTICAL JOURNAL</span><i class="star-mark">✦</i>
-          <span>代码 · 随记 · 音乐</span><i class="star-mark">✦</i>
+        <div class="marquee-track marquee-track-rev">
+          <span class="outline">TXT TO MARKDOWN</span><i class="marquee-star">✦</i>
+          <span>慢慢写，慢慢生长</span><i class="marquee-star">✦</i>
+          <span class="outline">2234 WORKBENCH</span><i class="marquee-star">✦</i>
+          <span>代码 · 随记 · 音乐</span><i class="marquee-star">✦</i>
+          <span class="outline">TXT TO MARKDOWN</span><i class="marquee-star">✦</i>
+          <span>慢慢写，慢慢生长</span><i class="marquee-star">✦</i>
+          <span class="outline">2234 WORKBENCH</span><i class="marquee-star">✦</i>
+          <span>代码 · 随记 · 音乐</span><i class="marquee-star">✦</i>
         </div>
       </div>
     </section>
 
-    <!-- ACT 03: Warm Gallery Paper — Filterable Chronological Article Index + Tools Deck -->
-    <section class="paper-section" id="index" aria-labelledby="index-heading">
-      <div class="paper-inner">
-        <header class="index-header">
-          <div>
-            <p class="section-code">01 // CHRONOLOGICAL INDEX</p>
-            <h2 id="index-heading">全部随记 <sup id="index-visible-count"><%= count %></sup></h2>
+    <!-- ACT 4: 3D Spatial Work & Notes Corridor -->
+    <section id="work" aria-label="精选作品与随记走廊">
+      <div class="work-sticky">
+        <div class="work-bg-title" aria-hidden="true">Selected<br>Works</div>
+        <div class="corridor-stage">
+          <% corridorItems.forEach(function (item, idx) { %>
+          <button type="button"
+            class="corridor-card"
+            data-open-detail="<%= idx %>"
+            data-title="<%= item.title %>"
+            data-sub="<%= item.subtitle %>"
+            data-cursor="<%= item.action === 'md' ? 'md' : 'view' %>">
+            <div class="corridor-visual" style="background-image:url('<%= item.cover %>')">
+              <span class="corridor-visual-glyph"><%= item.glyph %></span>
+            </div>
+            <div class="corridor-caption">
+              <h3><%= item.title %></h3>
+              <p><%= item.subtitle %></p>
+            </div>
+          </button>
+          <% }); %>
+        </div>
+
+        <div class="work-hud">
+          <div class="work-hud-left">
+            <strong id="work-hud-title"><%= corridorItems[0].title %></strong>
+            <span id="work-hud-sub"><%= corridorItems[0].subtitle %></span>
           </div>
-          <div class="index-filters" role="group" aria-label="按分类筛选文章">
-            <button type="button" class="index-filter" data-category="all" aria-pressed="true"><span>全部<sup><%= count %></sup></span></button>
-            <% categories.forEach(function (cat) { %>
-            <button type="button" class="index-filter" data-category="<%= cat.name %>" aria-pressed="false"><span><%= cat.name %><sup><%= cat.count %></sup></span></button>
+          <div class="work-hud-bar"><div id="work-hud-fill"></div></div>
+          <div class="work-hud-right">
+            <a class="roll" href="#index" data-text="跳到完整目录"><span>跳到完整目录</span></a>
+            <span id="work-hud-count">1/<%= corridorItems.length %></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT 5: Starlight Character-Scatter Bridge & Radial Light Polarity Shift -->
+    <section id="bridge" aria-hidden="true">
+      <div class="bridge-sticky">
+        <p class="bridge-beat">想法落在屏幕之前</p>
+        <p class="bridge-beat">先长成趁手的小工具</p>
+        <p class="bridge-beat">和值得重读的句子</p>
+        <div id="bridge-light"></div>
+      </div>
+    </section>
+
+    <!-- ACT 6: Filterable Paper Work & Notes Index -->
+    <section id="index" aria-labelledby="index-title">
+      <div class="index-inner">
+        <header class="index-head">
+          <div>
+            <p class="index-eyebrow">INDEX // WORKS &amp; NOTES</p>
+            <h2 id="index-title">全部作品与随记<sup id="index-count"><%= allItems.length %></sup></h2>
+          </div>
+          <div class="index-filters" role="group" aria-label="按分类筛选">
+            <button type="button" class="index-filter" data-cat="all" aria-pressed="true"><span>全部<sup><%= allItems.length %></sup></span></button>
+            <% allCats.forEach(function (pair) { %>
+            <button type="button" class="index-filter" data-cat="<%= pair[0] %>" aria-pressed="false"><span><%= pair[0] %><sup><%= pair[1] %></sup></span></button>
             <% }); %>
           </div>
         </header>
 
-        <div class="index-table" role="list">
-          <% posts.forEach(function (post, idx) { %>
-          <a class="index-row" role="listitem" href="<%= post.url %>" data-category="<%= post.category %>" data-cursor="read">
-            <span class="row-num"><%= String(idx + 1).padStart(2, '0') %></span>
-            <span class="row-main">
-              <strong class="row-title"><%= post.title %></strong>
-              <span class="row-excerpt"><%= post.excerpt %></span>
+        <div class="index-list" role="list">
+          <% allItems.forEach(function (item, idx) { %>
+          <button type="button"
+            class="index-row"
+            role="listitem"
+            data-cat="<%= item.category %>"
+            data-open-detail="<%= idx %>"
+            data-cursor="<%= item.action === 'md' ? 'md' : (idx >= projectItems.length ? 'read' : 'view') %>">
+            <span class="row-title-wrap">
+              <strong class="row-title"><%= item.title %></strong>
+              <span class="row-sub"><%= item.subtitle %></span>
             </span>
-            <span class="row-cat"><%= post.category %></span>
-            <span class="row-meta">
-              <time datetime="<%= post.dateIso %>"><%= post.dateFull %></time>
-              <span class="row-read"><%= post.readMinutes %> min</span>
-            </span>
-          </a>
+            <span class="row-cat"><%= item.category %></span>
+            <span class="row-stack"><%= item.stack %></span>
+            <span class="row-end"><%= item.date %></span>
+          </button>
           <% }); %>
         </div>
 
-        <div class="index-more-bar">
-          <a class="inline-underline-link" href="/notes/">前往完整笔记分页视图 →</a>
-          <a class="inline-underline-link" href="/archives/">按时间轴归档 →</a>
-          <a class="inline-underline-link" href="/atom.xml">RSS / Atom 订阅 →</a>
-        </div>
-
-        <!-- Tools & Works Deck -->
-        <div class="tools-block" id="tools">
-          <header class="tools-header">
-            <div>
-              <p class="section-code">02 // TOOLS &amp; PROJECTS</p>
-              <h2>正在打磨的工具</h2>
-            </div>
-            <button type="button" class="inline-action-btn" data-open-md-studio data-cursor="md">直接打开写 MD <kbd>M</kbd></button>
-          </header>
-
-          <div class="tools-grid">
-            <button type="button" class="tool-card tool-card-featured" data-open-md-studio data-cursor="md">
-              <div class="tool-card-top">
-                <span class="tool-tag">TOOL · BUILT-IN</span>
-                <svg class="ui-icon" aria-hidden="true"><use href="#icon-markdown"/></svg>
-              </div>
-              <h3>TXT 自动转 Markdown 工作台</h3>
-              <p>写纯文本或拖入本地 .txt 文件（自动识别 UTF-8 / GBK），即时整理成标题、列表、代码块、表格与 Hexo 博文，100% 本地完成。</p>
-              <div class="tool-card-foot">
-                <span>支持直接下载 .md · 快捷键 M</span>
-                <span class="tool-go">立即使用 →</span>
-              </div>
-            </button>
-
-            <a class="tool-card" href="https://github.com/zpf2234" target="_blank" rel="noopener noreferrer" data-cursor="action">
-              <div class="tool-card-top">
-                <span class="tool-tag">DESKTOP · 2026</span>
-                <svg class="ui-icon" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg>
-              </div>
-              <h3>2234 国赛数学建模与论文工坊</h3>
-              <p>面向全国大学生数学建模竞赛的桌面工作台，集成 DeepSeek Harness、Python 求解、证据审计、单文件 LaTeX 编译与摘要优化。</p>
-              <div class="tool-card-foot">
-                <span>Electron · Node · Python · TinyTeX</span>
-                <span class="tool-go">GitHub →</span>
-              </div>
-            </a>
+        <div class="index-foot">
+          <div class="index-foot-links">
+            <a href="/notes/">完整笔记分页 →</a>
+            <a href="/archives/">时间轴归档 →</a>
+            <a href="/about/">关于 boki →</a>
+            <a href="/link/">友链串门 →</a>
+            <a href="/atom.xml">RSS 订阅 →</a>
           </div>
+          <button type="button" class="roll roll-md" data-open-md-studio data-cursor="md" data-text="打开 TXT → MD 工作台 (M)"><span>打开 TXT → MD 工作台 (M)</span></button>
         </div>
       </div>
     </section>
 
-    <!-- ACT 04: Deep Pine Interactive Physics Toybox & Editorial Colophon -->
-    <section class="toybox-section" aria-labelledby="toybox-heading">
-      <div class="toybox-inner">
-        <div class="toybox-head">
-          <div>
-            <p class="section-code section-code-dark">03 // PLAYGROUND &amp; COLOPHON</p>
-            <h2 id="toybox-heading">保持好奇，<em>随手玩玩。</em></h2>
-          </div>
-          <p class="toybox-note">抓起下面的技术栈与兴趣标签随便甩一甩；点击「TXT → MD」标签也能直接开始写文档。</p>
+    <!-- ACT 7: Contact & Interactive Physics Toybox -->
+    <section id="contact" aria-labelledby="contact-heading">
+      <div class="contact-inner">
+        <h2 class="contact-heading" id="contact-heading">打个招呼</h2>
+        <p class="contact-sub">如果你也喜欢折腾前端、AI 工具，或者刚好路过这里，欢迎随时联系或去 GitHub 串门。</p>
+        <div class="contact-cta-wrap">
+          <button type="button" class="contact-domain-btn" id="copy-contact" data-copy="https://zpf2234.com" data-cursor="copy">zpf2234.com</button>
+          <span id="copy-toast" role="status">域名链接已复制</span>
         </div>
-
-        <div class="physics-pit" id="physics-pit" aria-label="可拖拽互动的技术与兴趣标签池"></div>
       </div>
 
-      <footer class="site-footer">
-        <div class="footer-left">
-          <span class="footer-brand">boki</span>
-          <span>© <%= year %> · zpf2234.com · 慢慢写，慢慢生长。</span>
-        </div>
-        <div class="footer-right">
-          <button type="button" class="footer-btn" id="replay-intro">↻ 重播开场</button>
-          <button type="button" class="footer-btn" data-open-md-studio>写 MD</button>
-          <a href="/notes/">随记</a>
-          <a href="/link/">友链</a>
-          <a href="https://github.com/zpf2234" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="#top">回到顶部 ↑</a>
+      <div class="pit" id="physics-pit" aria-label="可拖拽抛掷的兴趣与技术标签池"></div>
+
+      <footer class="foot">
+        <span>© <%= year %> boki · zpf2234.com · 慢慢写，慢慢生长。</span>
+        <div class="foot-right">
+          <button type="button" class="roll" id="replay-intro" data-text="重播开场"><span>重播开场</span></button>
+          <button type="button" class="roll" data-open-md-studio data-text="写 MD"><span>写 MD</span></button>
+          <a class="roll" href="https://github.com/zpf2234" target="_blank" rel="noopener noreferrer" data-text="GitHub"><span>GitHub</span></a>
+          <a class="roll" href="#top" data-text="回到顶部"><span>回到顶部</span></a>
         </div>
       </footer>
     </section>
   </main>
 
+  <!-- 50/50 Split-Screen Detail Sheet -->
+  <aside class="detail" id="detail-drawer" hidden aria-modal="true" role="dialog" aria-label="详情预览">
+    <div class="detail-left">
+      <div class="detail-art-img"></div>
+    </div>
+    <div class="detail-right">
+      <div class="detail-toolbar">
+        <span class="detail-code">01 · 工具</span>
+        <button type="button" class="detail-close">关闭</button>
+      </div>
+      <div class="detail-body">
+        <div>
+          <h2 class="detail-title"></h2>
+          <p class="detail-sub"></p>
+        </div>
+        <p class="detail-desc"></p>
+        <dl class="detail-specs"></dl>
+        <div class="detail-actions">
+          <button type="button" class="liquid-pill liquid-pill-solid detail-cta-primary">查看详情</button>
+          <a class="liquid-pill detail-cta-secondary" href="/about/" hidden>了解更多</a>
+        </div>
+        <button type="button" class="detail-next"></button>
+      </div>
+    </div>
+  </aside>
+
+  <script>window.__BOKI_ITEMS__ = <%- JSON.stringify(allItems) %>;</script>
   <audio id="stage-audio" data-src="/music/rasen-acoustic.mp3" preload="none" loop></audio>
 
-  <!-- TXT -> Markdown Studio Dialog -->
+  <!-- Built-in TXT -> Markdown Studio Dialog -->
   <dialog class="md-studio-dialog" aria-labelledby="md-studio-title">
     <header class="md-studio-header">
       <div>
