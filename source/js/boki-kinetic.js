@@ -69,11 +69,85 @@
     });
   });
 
-  // ── 2. Preloader Curtain (0 -> 100 italic serif counter + upward clip-path wipe) ──
+  // ── 2. Retro Segmented Boot Progress + Web Audio Synth SFX + Seamless Dissolve ──
   const loader = document.getElementById('loader');
   const counterEl = document.getElementById('loader-counter');
-  const barEl = document.getElementById('loader-bar-fill');
-  const INTRO_KEY = 'boki-ultra-intro-v3';
+  const statusEl = document.getElementById('loader-status');
+  const segEls = [...document.querySelectorAll('#loader-segs .retro-seg')];
+  const sfxBtn = document.getElementById('loader-sfx-btn');
+  const INTRO_KEY = 'boki-retro-boot-v4';
+  let sfxEnabled = true;
+  let bootAudioCtx = null;
+
+  function ensureBootAudio() {
+    if (!sfxEnabled) return null;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!bootAudioCtx) bootAudioCtx = new AC();
+      if (bootAudioCtx.state === 'suspended') bootAudioCtx.resume().catch(() => {});
+      return bootAudioCtx.state === 'running' ? bootAudioCtx : null;
+    } catch (_) { return null; }
+  }
+
+  function playRetroTick(stepIdx, totalSteps) {
+    const ctx = ensureBootAudio();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      const freq = 420 + (stepIdx / Math.max(1, totalSteps)) * 340;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.045, now + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.06);
+    } catch (_) {}
+  }
+
+  function playRetroChime() {
+    const ctx = ensureBootAudio();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      [523.25, 659.25, 783.99, 987.77].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        const t0 = now + i * 0.055;
+        osc.frequency.setValueAtTime(freq, t0);
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.linearRampToValueAtTime(0.055, t0 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.52);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.55);
+      });
+    } catch (_) {}
+  }
+
+  sfxBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    sfxEnabled = !sfxEnabled;
+    sfxBtn.setAttribute('aria-pressed', String(sfxEnabled));
+    sfxBtn.textContent = sfxEnabled ? 'SFX: ON' : 'SFX: OFF';
+    if (sfxEnabled) playRetroTick(8, 16);
+  });
+  loader?.addEventListener('pointerdown', () => { ensureBootAudio(); }, { passive: true });
+
+  const BOOT_STAGES = [
+    [0, 'CHECKING MEMORY & VIEWPORT...'],
+    [25, 'MOUNTING WEBGL PARTICLE STAGE...'],
+    [55, 'LOADING XUAN PAPER & AMBER PALETTE...'],
+    [82, 'SYNCING WORKS & NOTES INDEX...'],
+    [100, 'SYSTEM READY. ENTERING STUDIO.']
+  ];
 
   function runIntro(force) {
     if (!loader) {
@@ -93,17 +167,44 @@
     body.classList.remove('is-loaded');
     loader.classList.remove('is-done', 'is-lifting');
     loader.removeAttribute('aria-hidden');
+    segEls.forEach(s => s.classList.remove('is-on'));
+    ensureBootAudio();
 
-    const duration = 760;
+    const duration = 1150;
     const start = performance.now();
+    let lastLit = -1;
+
     function step(now) {
       const t = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
-      if (counterEl) counterEl.textContent = String(Math.round(eased * 100));
-      if (barEl) barEl.style.transform = `scaleX(${eased.toFixed(4)})`;
+      // Slight stepped retro cadence blended with smooth easing
+      const eased = 1 - Math.pow(1 - t, 2.4);
+      const pct = Math.round(eased * 100);
+      if (counterEl) counterEl.textContent = String(pct);
+
+      const litCount = Math.min(segEls.length, Math.floor((pct / 100) * segEls.length));
+      if (litCount > lastLit) {
+        for (let k = Math.max(0, lastLit); k < litCount; k++) {
+          segEls[k]?.classList.add('is-on');
+        }
+        if (litCount > 0 && litCount < segEls.length) playRetroTick(litCount, segEls.length);
+        lastLit = litCount;
+      }
+
+      if (statusEl) {
+        let label = BOOT_STAGES[0][1];
+        for (const [minPct, text] of BOOT_STAGES) {
+          if (pct >= minPct) label = text;
+        }
+        statusEl.textContent = label;
+      }
+
       if (t < 1) {
         requestAnimationFrame(step);
       } else {
+        segEls.forEach(s => s.classList.add('is-on'));
+        if (counterEl) counterEl.textContent = '100';
+        if (statusEl) statusEl.textContent = BOOT_STAGES[BOOT_STAGES.length - 1][1];
+        playRetroChime();
         setTimeout(() => {
           loader.classList.add('is-lifting');
           body.classList.add('is-loaded');
@@ -111,8 +212,8 @@
           setTimeout(() => {
             loader.classList.add('is-done');
             loader.setAttribute('aria-hidden', 'true');
-          }, 900);
-        }, 80);
+          }, 700);
+        }, 180);
       }
     }
     requestAnimationFrame(step);
@@ -454,27 +555,21 @@
         }
       });
 
-      // Two-stage radial light explosion (#bridge-light: 0 -> 0.35 spark -> 15x full-viewport paper flood!)
+      // Soft feathered atmospheric light bloom into warm Xuan Paper (no hard solid disc!)
       if (bridgeLight) {
-        let scale = 0;
-        if (p > 0.82 && p <= 0.88) {
-          const t1 = (p - 0.82) / 0.06;
-          scale = (1 - Math.pow(1 - t1, 2)) * 0.38;
-        } else if (p > 0.88) {
-          const t2 = clamp((p - 0.88) / 0.09, 0, 1);
-          scale = 0.38 + (t2 * t2) * 14.8;
-        }
+        const bloomT = smoothstep((p - 0.74) / 0.24);
+        const scale = bloomT > 0 ? (0.45 + Math.pow(bloomT, 1.8) * 11.5) : 0;
+        const op = clamp(bloomT * 1.4, 0, 1);
         bridgeLight.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(3)})`;
-        bridgeLight.style.opacity = p > 0.82 ? '1' : '0';
+        bridgeLight.style.opacity = op.toFixed(3);
       }
 
-      if (p >= 0.95) paperActive = true;
+      if (p >= 0.88) paperActive = true;
     }
 
     if (indexSection) {
-      const irTop = indexSection.offsetTop;
-      const irBot = irTop + indexSection.offsetHeight;
-      if (y + vh * 0.35 >= irTop && y + vh * 0.35 <= irBot) paperActive = true;
+      const iRect = indexSection.getBoundingClientRect();
+      if (iRect.top <= vh * 0.72 && iRect.bottom >= vh * 0.2) paperActive = true;
     }
     if (contactSection) {
       const cTopVp = contactSection.getBoundingClientRect().top;

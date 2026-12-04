@@ -33,14 +33,25 @@
   <script defer src="/js/md-studio.js?v=<%= buildVer %>"></script>
 </head>
 <body class="boki-home">
-  <!-- Minimal Centered Brand Preloader Curtain -->
+  <!-- Retro Segmented Progress Boot Screen + Synth Sound -->
   <div id="loader" role="presentation">
-    <div class="loader-center">
-      <div class="loader-brand">BOKI <span class="loader-sep">//</span> 2234</div>
-      <div class="loader-bar"><div id="loader-bar-fill"></div></div>
-      <div class="loader-meta">
-        <span>PERSONAL STUDIO &amp; NOTES</span>
-        <span id="loader-counter">0</span>
+    <div class="retro-boot">
+      <div class="retro-boot-bar">
+        <span class="retro-boot-title">BOKI.SYS // BOOTLOADER 2234</span>
+        <button type="button" class="retro-sfx-btn" id="loader-sfx-btn" aria-pressed="true" title="开关启动音效">SFX: ON</button>
+      </div>
+      <div class="retro-boot-body">
+        <div class="retro-boot-line" id="loader-status">INITIALIZING PARTICLE STAGE...</div>
+        <div class="retro-bar-track" id="loader-segs" aria-hidden="true">
+          <span class="retro-seg"></span><span class="retro-seg"></span><span class="retro-seg"></span><span class="retro-seg"></span>
+          <span class="retro-seg"></span><span class="retro-seg"></span><span class="retro-seg"></span><span class="retro-seg"></span>
+          <span class="retro-seg"></span><span class="retro-seg"></span><span class="retro-seg"></span><span class="retro-seg"></span>
+          <span class="retro-seg"></span><span class="retro-seg"></span><span class="retro-seg"></span><span class="retro-seg"></span>
+        </div>
+        <div class="retro-boot-foot">
+          <span>ZPF2234.COM // LOCAL-FIRST STUDIO</span>
+          <span id="loader-counter">0</span>
+        </div>
       </div>
     </div>
   </div>
