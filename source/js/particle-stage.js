@@ -50,14 +50,15 @@
     const tone = new Float32Array(count);
 
     const off = document.createElement('canvas');
-    const ow = Math.max(680, Math.min(1760, Math.round(width)));
-    const oh = Math.max(320, Math.min(800, Math.round(height * 0.78)));
+    const narrow = width < 680;
+    const ow = narrow ? Math.max(280, Math.round(width * 0.94)) : Math.max(680, Math.min(1760, Math.round(width)));
+    const oh = narrow ? Math.max(200, Math.round(height * 0.42)) : Math.max(320, Math.min(800, Math.round(height * 0.78)));
     off.width = ow;
     off.height = oh;
     const ctx = off.getContext('2d', { willReadFrequently: true });
     ctx.clearRect(0, 0, ow, oh);
 
-    const fontSize = Math.round(Math.min(ow * 0.39, oh * 0.82));
+    const fontSize = Math.round(Math.min(ow * (narrow ? 0.36 : 0.39), oh * 0.78));
     ctx.fillStyle = '#fff';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -555,11 +556,11 @@
       varying float vTone;
 
       vec3 palette(float t) {
-        vec3 c0 = vec3(0.955, 0.968, 1.000); // 0: Starlight Ivory
-        vec3 c1 = vec3(1.000, 0.780, 0.880); // 1: Porcelain Blush
-        vec3 c2 = vec3(1.000, 0.285, 0.565); // 2: Rich Crabapple Rouge-Pink (海棠胭脂红)
-        vec3 c3 = vec3(1.000, 0.790, 0.220); // 3: Warm Golden Pollen (金黄花蕊)
-        vec3 c4 = vec3(0.520, 0.890, 0.770); // 4: Misty Celadon Leaf & Branch
+        vec3 c0 = vec3(0.955, 0.937, 0.906); // 0: Warm Moon-White Ivory (#F3EFE7)
+        vec3 c1 = vec3(1.000, 0.808, 0.651); // 1: Soft Apricot Glow (#FFCEA6)
+        vec3 c2 = vec3(0.910, 0.478, 0.243); // 2: Orihime Amber (#E87A3E)
+        vec3 c3 = vec3(1.000, 0.843, 0.478); // 3: Warm Golden Pollen (#FFD77A)
+        vec3 c4 = vec3(0.286, 0.714, 0.635); // 4: Celadon Jade (#49B6A2)
 
         if (t < 1.0) return mix(c0, c1, clamp(t, 0.0, 1.0));
         if (t < 2.0) return mix(c1, c2, clamp(t - 1.0, 0.0, 1.0));
@@ -577,7 +578,7 @@
         core = core * core;
 
         vec3 darkCol = palette(vTone);
-        vec3 paperCol = mix(vec3(0.165, 0.188, 0.847), vec3(0.85, 0.34, 0.55), clamp(vTone * 0.35, 0.0, 1.0));
+        vec3 paperCol = mix(vec3(0.094, 0.125, 0.149), vec3(0.831, 0.396, 0.165), clamp(vTone * 0.35, 0.0, 1.0));
         vec3 col = mix(darkCol, paperCol, uPaper);
 
         gl_FragColor = vec4(col, vAlpha * core);
@@ -1059,7 +1060,7 @@
         const o = i * 5;
         ctx2d.globalAlpha = interleaved[o + 3];
         const t = interleaved[o + 4];
-        ctx2d.fillStyle = paperBlend > 0.5 ? '#2A30D8' : (t > 2.5 ? '#FFD978' : (t > 1.5 ? '#FF669E' : (t > 0.5 ? '#FFE4EF' : '#F8F9FF')));
+        ctx2d.fillStyle = paperBlend > 0.5 ? '#182026' : (t > 2.5 ? '#FFD77A' : (t > 1.5 ? '#E87A3E' : (t > 0.5 ? '#FFCEA6' : '#F3EFE7')));
         ctx2d.beginPath();
         ctx2d.arc(interleaved[o], interleaved[o + 1], Math.max(1.0, interleaved[o + 2] / (2 * dpr)), 0, Math.PI * 2);
         ctx2d.fill();

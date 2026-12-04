@@ -222,20 +222,21 @@
     const W = window.innerWidth;
     const H = window.innerHeight;
     const small = W <= 860;
-    const cw = Math.max(220, Math.min(344, W * 0.20));
-    const ch = cw * 1.5; // 2:3 vertical studio aspect ratio
+    const phone = W <= 640;
+    const cw = phone ? Math.max(210, Math.min(276, W * 0.72)) : Math.max(220, Math.min(344, W * 0.20));
+    const ch = cw * (phone ? 1.25 : 1.5); // Comfortable ratio on mobile & 2:3 on desktop
 
     if (workSection && workCards.length) {
-      workSection.style.height = `${workCards.length * 75 + 140}vh`;
+      workSection.style.height = `${workCards.length * (phone ? 62 : 75) + 140}vh`;
     }
 
     cardSpecs.length = 0;
     workCards.forEach((el, i) => {
       const side = (i % 2 === 0) ? -1 : 1; // even left, odd right
-      const x = side * W * (small ? 0.08 : 0.13) + Math.sin(i * 2.1) * W * 0.015;
-      const y = Math.cos(i * 1.7) * H * 0.065;
+      const x = phone ? 0 : (side * W * (small ? 0.08 : 0.13) + Math.sin(i * 2.1) * W * 0.015);
+      const y = phone ? 0 : (Math.cos(i * 1.7) * H * 0.065);
       const z = -(i + 1) * DZ; // -1150, -2300, -3450, -4600, -5750, -6900
-      const rot = -side * 8; // +8deg on left, -8deg on right (angled inward toward walkway!)
+      const rot = phone ? 0 : (-side * 8);
       cardSpecs.push({ el, i, x, y, z, rot, cw, ch });
     });
   }

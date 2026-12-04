@@ -2,8 +2,8 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#2A30D8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0F161D">
   <title>Boki — 把想法写成工具</title>
   <meta name="description" content="<%= blog.description %>">
   <meta name="author" content="<%= blog.author || 'boki' %>">
@@ -33,10 +33,16 @@
   <script defer src="/js/md-studio.js?v=<%= buildVer %>"></script>
 </head>
 <body class="boki-home">
-  <!-- Full-Viewport Ultramarine Preloader Curtain -->
+  <!-- Minimal Centered Brand Preloader Curtain -->
   <div id="loader" role="presentation">
-    <div id="loader-counter">0</div>
-    <div class="loader-bar"><div id="loader-bar-fill"></div></div>
+    <div class="loader-center">
+      <div class="loader-brand">BOKI <span class="loader-sep">//</span> 2234</div>
+      <div class="loader-bar"><div id="loader-bar-fill"></div></div>
+      <div class="loader-meta">
+        <span>PERSONAL STUDIO &amp; NOTES</span>
+        <span id="loader-counter">0</span>
+      </div>
+    </div>
   </div>
 
   <!-- Fixed Full-Viewport GPU WebGL Morphing Particle Canvas -->
@@ -71,12 +77,13 @@
     <span class="sr-only">背景音乐开关</span>
   </button>
 
-  <!-- Fixed Minimal Top Bar -->
+  <!-- Floating Pill Top Bar -->
   <header id="nav">
-    <a class="nav-logo" href="#top" data-magnetic aria-label="Boki 首页">Boki</a>
+    <a class="nav-logo" href="#top" data-magnetic aria-label="Boki 首页"><i class="nav-brand-dot" aria-hidden="true"></i>Boki</a>
     <div class="nav-right">
       <nav class="nav-links" aria-label="主导航">
         <a class="roll" href="#work" data-magnetic data-text="作品"><span>作品</span></a>
+        <a class="roll" href="#index" data-magnetic data-text="随记"><span>随记</span></a>
         <a class="roll" href="#about" data-magnetic data-text="关于"><span>关于</span></a>
         <button type="button" class="roll roll-md" data-magnetic data-open-md-studio data-cursor="md" data-text="写 MD"><span>写 MD</span></button>
         <a class="roll" href="#contact" data-magnetic data-text="联系"><span>联系</span></a>
@@ -203,25 +210,22 @@
 
       <div class="hero-foot hero-reveal">
         <div class="hero-bio">
-          <span class="ln-mask"><span>个人开发者。</span></span>
-          <span class="ln-mask"><span>做前端交互、AI 工作流与实用小工具，</span></span>
-          <span class="ln-mask"><span>也记一点看番与日常。</span></span>
+          <div class="hero-status-pill"><i aria-hidden="true"></i><span>zpf2234.com · 上海 <b id="live-clock">--:--</b></span></div>
+          <span class="ln-mask"><span>个人开发者 · 做前端交互、AI 工作流与实用小工具，</span></span>
+          <span class="ln-mask"><span>也在这里记一点看番与日常。</span></span>
         </div>
 
-        <div class="hero-scroll-cue" aria-hidden="true">
-          <span>向下滚动</span>
-          <div class="scroll-line"><i></i></div>
-        </div>
-
-        <div class="hero-time">
-          <span class="hero-loc">中国 · 上海</span>
-          <span id="live-clock">--:--</span>
+        <div class="hero-actions">
+          <a class="hero-cta-primary" href="#work" data-magnetic>浏览作品长廊</a>
+          <button type="button" class="hero-cta-ghost" data-open-md-studio data-cursor="md" data-magnetic>写 MD 工作台</button>
+          <a class="hero-cta-ghost" href="/notes/" data-magnetic>全部随记</a>
         </div>
       </div>
     </section>
 
-    <!-- ACT 2: Left-Aligned Fangsong About Manifesto (Particles morph into Astrolabe on right!) -->
+    <!-- ACT 2: Studio Manifesto -->
     <section class="about" id="about" data-reveal aria-labelledby="about-heading">
+      <p class="section-tag">01 // ABOUT &amp; CRAFT</p>
       <h1 class="about-statement" id="about-heading">
         <span class="ln-mask"><span>我喜欢把脑海里一闪而过的念头，</span></span>
         <span class="ln-mask"><span>慢慢做成打开就能用、顺手又有温度的东西。</span></span>
@@ -372,6 +376,7 @@
     <section id="contact" aria-labelledby="contact-heading">
       <div class="contact-stage">
         <div class="contact-top" data-reveal>
+          <p class="section-tag">04 // CONTACT &amp; SANDBOX</p>
           <h2 class="contact-heading" id="contact-heading">
             <span class="ln-mask"><span>一起做点什么吧。</span></span>
           </h2>
